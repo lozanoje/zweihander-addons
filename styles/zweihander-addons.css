@@ -472,3 +472,14 @@ li.combatant .token-initiative .zwh-roll-fix {
 li.combatant .token-initiative .zwh-roll-fix:hover {
   background-image: var(--initiative-icon-hover, var(--initiative-icon));
 }
+
+/* Icono de respaldo del d20 cuando el sistema lo entrega vacío (url("")); las rutas las pone el JS */
+li.combatant .token-initiative .zwh-roll-icon {
+  background-image: var(--zwh-roll-icon);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 28px;
+}
+li.combatant .token-initiative .zwh-roll-icon:hover {
+  background-image: var(--zwh-roll-icon-hover);
+}
