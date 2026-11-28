@@ -88,8 +88,11 @@ Hooks.once("ready", () => {
 Hooks.on("renderCombatTracker", onRenderCombatTracker);
 
 /** Re-render agrupado del tracker. */
+// Se repinta el tracker completo, no solo la parte "tracker": en un repintado parcial el contexto
+// llega sin initiativeIcon (el icono del dado de iniciativa) y el botón de tirar iniciativa se
+// queda con el icono vacío hasta que el sistema repinte por su cuenta.
 const refreshTracker = foundry.utils.debounce(() => {
-  if (ui.combat?.rendered) ui.combat.render({ parts: ["tracker"] });
+  if (ui.combat?.rendered) ui.combat.render();
 }, 100);
 
 // Cambian los objetivos guardados en un token, o su posición/tamaño.

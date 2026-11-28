@@ -149,18 +149,29 @@ function alignRow(li, row) {
 }
 
 /**
- * El botón de tirar iniciativa (d20) es del sistema y debe verse siempre. Si tras colocar los
- * elementos está oculto o con tamaño cero, se le aplica un estilo de respaldo (clase zwh-roll-fix).
+ * El botón de tirar iniciativa (d20) es del sistema y debe verse siempre. Dos casos de respaldo:
+ *  - su icono llega vacío (url("")): se le pone el d20 estándar de Foundry;
+ *  - está oculto o con tamaño cero: se muestra con un estilo propio.
+ * Se aplican por clase (zwh-roll-fix / zwh-roll-icon) y se mantienen una vez puestos.
  */
 function ensureRollButton(li) {
   const btn = li.querySelector(".token-initiative button.roll, .token-initiative .combatant-control.roll");
   if (!btn || !li.getBoundingClientRect().width || btn.classList.contains("zwh-roll-fix")) return;
   const style = getComputedStyle(btn);
   const rect = btn.getBoundingClientRect();
+
+  if (/^url\((""|''|)\)$/.test(style.backgroundImage.trim())) {
+    // getRoute respeta el prefijo de ruta del servidor (routePrefix); un url() relativo en el CSS
+    // se resolvería contra la carpeta del módulo, no contra la raíz de Foundry.
+    const route = (path) => foundry.utils.getRoute?.(path) ?? `/${path}`;
+    btn.style.setProperty("--zwh-roll-icon", `url("${route("icons/svg/d20-grey.svg")}")`);
+    btn.style.setProperty("--zwh-roll-icon-hover", `url("${route("icons/svg/d20.svg")}")`);
+    btn.classList.add("zwh-roll-icon");
+  }
+
   const hidden =
     style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0 ||
     rect.width < 4 || rect.height < 4;
-  // Una vez aplicado el respaldo se mantiene (el botón ya se ve, y quitarlo lo volvería a ocultar).
   if (hidden) btn.classList.add("zwh-roll-fix");
 }
 
