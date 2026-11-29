@@ -93,6 +93,9 @@
         "extreme": "Extreme Distance ({distance} m): difficulty worsens three levels ({difficulty}%) and damage has no Fury Dice."
       },
       "EnemyAdjacent": "Engaged with: {name}."
+    },
+    "Move": {
+      "RelaunchFailed": "{name} could not be moved. See the console (F12) for details."
     }
   }
 }

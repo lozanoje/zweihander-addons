@@ -93,6 +93,9 @@
         "extreme": "Distancia extrema ({distance} m): la dificultad empeora tres niveles ({difficulty}%) y el daño no lleva dados de Furia."
       },
       "EnemyAdjacent": "Trabado con: {name}."
+    },
+    "Move": {
+      "RelaunchFailed": "No se pudo mover a {name}. Más detalles en la consola (F12)."
     }
   }
 }

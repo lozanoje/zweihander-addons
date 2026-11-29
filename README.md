@@ -90,6 +90,16 @@ Estar **trabado con alguien** (el objetivo u otro actor) impide usar armas arroj
 
 La dificultad del diálogo se preselecciona (se suma a la de apuntar). A distancia extrema, «Dado de Furia adicional» se ajusta para que el daño no lleve dados de Furia. Las cualidades se reconocen en español, inglés y por su id de compendio.
 
+## Estados automáticos
+
+- **Daño a 0:** el actor muere. Se hace lo mismo que el botón «Marcar derrotado» del Combat Tracker: el combatiente pasa a derrotado y el actor recibe el estado «¡Muerto!» (`CONFIG.specialStatusEffects.DEFEATED`) como superposición. Vale dentro y fuera de combate.
+- **Estrés a 0 en combate:** el actor recibe el estado «¡Incapacitado!». No es lo mismo que derrotado: es un estado normal y el combatiente no se marca como derrotado.
+- Funciona con actores vinculados y sin vincular (por el delta del token). Los vehículos no tienen estrés y quedan fuera. Los estados solo se aplican: no se quitan al recuperar el marcador.
+
+## Movimiento sin PA
+
+Si el actor no tiene PA suficientes para mover y se acepta el aviso, el movimiento se ejecuta igualmente y los PA quedan en 0. Para diagnosticar problemas: `CONFIG.debug.zweihanderAddons = true` en la consola del navegador muestra cada paso.
+
 ## Instalación
 
 Instala con este manifiesto: ```https://raw.githubusercontent.com/lozanoje/zweihander-addons/main/module.json```

@@ -10,6 +10,13 @@ const WAYPOINT_KEYS = [
 /** IDs de movimientos ya cobrados (evita cobrar dos veces entre preMoveToken y moveToken). */
 const charged = new Set();
 
+/**
+ * Movimientos aceptados en el aviso de PA, por id de token, mientras dura el relanzamiento. Se usa en
+ * lugar de una opción propia en `operation`, que no hay garantía de que llegue a preMoveToken.
+ * `charged` evita cobrar más de una vez si el movimiento se divide en varios tramos (checkpoints).
+ */
+const approved = new Map();
+
 function markCharged(id) {
   charged.add(id);
   if (charged.size > 50) charged.delete(charged.values().next().value);
@@ -26,15 +33,19 @@ function markCharged(id) {
  * ahí no se pudo medir, moveToken cobra una sola vez después, sin preguntar.
  */
 export function registerMovementCost() {
-  Hooks.on("preMoveToken", (tokenDoc, movement, operation) => {
+  Hooks.on("preMoveToken", (tokenDoc, movement) => {
     const result = evaluate(tokenDoc, movement, "preMoveToken");
     if (!result) return;
     const { actor, cost } = result;
 
-    // Relanzado tras aceptar el aviso: se cobra y se deja pasar.
-    if (operation?.zwhApApproved) {
+    // Relanzado tras aceptar el aviso: se cobra una vez (los PA se quedan en 0 si no llegan) y se deja pasar.
+    const approval = approved.get(tokenDoc.id);
+    if (approval) {
       markCharged(movement.id);
-      spendAP(actor, cost);
+      if (!approval.charged) {
+        approval.charged = true;
+        spendAP(actor, cost);
+      }
       return;
     }
 
@@ -105,19 +116,55 @@ function movementSpaces(tokenDoc, movement) {
   }
 }
 
+/** Waypoint reducido a los campos que acepta TokenDocument#move (sin null/undefined, que no validan). */
+const cleanWaypoint = (w) =>
+  Object.fromEntries(WAYPOINT_KEYS.filter((k) => w?.[k] !== undefined && w?.[k] !== null).map((k) => [k, w[k]]));
+
+/** Camino pendiente del movimiento cancelado; si no hay waypoints utilizables, su destino. */
+function relaunchWaypoints(movement) {
+  const pending = (movement.pending?.waypoints ?? []).map(cleanWaypoint).filter((w) => Object.keys(w).length);
+  if (pending.length) return pending;
+  const destination = cleanWaypoint(movement.destination);
+  return Object.keys(destination).length ? [destination] : [];
+}
+
+/**
+ * Pregunta si se quiere mover aun sin PA suficientes y, si se acepta, relanza el movimiento que
+ * preMoveToken canceló. Los PA se cobran al volver a pasar por preMoveToken (ver `approved`).
+ */
 async function askAndMove(tokenDoc, actor, cost, movement) {
   const proceed = await confirmIfInsufficient([{ actor, cost }]);
-  if (!proceed) return;
+  if (!proceed) {
+    dbg(`movimiento de ${actor.name} cancelado en el aviso de PA`);
+    return;
+  }
 
-  const waypoints = (movement.pending?.waypoints ?? []).map((w) =>
-    Object.fromEntries(WAYPOINT_KEYS.filter((k) => w[k] !== undefined).map((k) => [k, w[k]]))
-  );
-  if (!waypoints.length) return;
+  const options = { method: movement.method, autoRotate: movement.autoRotate, showRuler: movement.showRuler };
+  const waypoints = relaunchWaypoints(movement);
+  if (!waypoints.length) return moveFailed(actor, "no hay waypoints ni destino", movement);
 
-  await tokenDoc.move(waypoints, {
-    method: movement.method,
-    autoRotate: movement.autoRotate,
-    showRuler: movement.showRuler,
-    zwhApApproved: true
-  });
+  approved.set(tokenDoc.id, { charged: false });
+  try {
+    dbg(`relanzando el movimiento de ${actor.name}: ${waypoints.length} waypoints`, waypoints);
+    let completed;
+    try {
+      completed = await tokenDoc.move(waypoints, options);
+    } catch (err) {
+      // Último recurso: ir directamente al destino.
+      dbg("falló el relanzamiento con el camino completo, se prueba con el destino", err);
+      const destination = cleanWaypoint(movement.destination);
+      if (!Object.keys(destination).length) throw err;
+      completed = await tokenDoc.move([destination], options);
+    }
+    dbg(`movimiento relanzado de ${actor.name}: completado =`, completed);
+  } catch (err) {
+    moveFailed(actor, err?.message ?? err, movement, err);
+  } finally {
+    approved.delete(tokenDoc.id);
+  }
+}
+
+function moveFailed(actor, reason, movement, error) {
+  console.error(`zweihander-addons | no se pudo relanzar el movimiento de ${actor.name}: ${reason}`, movement, error ?? "");
+  ui.notifications.error(game.i18n.format("ZWH_ADDONS.Move.RelaunchFailed", { name: actor.name }));
 }

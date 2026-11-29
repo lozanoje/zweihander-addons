@@ -9,6 +9,7 @@ import { registerCombatState } from "./combat-state.mjs";
 import { registerAttackModifiers } from "./attack-modifiers.mjs";
 import { registerStressOnFumble } from "./stress.mjs";
 import { registerSpellDialog } from "./spell-roll.mjs";
+import { registerAutoStatus } from "./auto-status.mjs";
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "nameMaxLength", {
@@ -83,6 +84,7 @@ Hooks.once("ready", () => {
   registerAttackModifiers();
   registerStressOnFumble();
   registerSpellDialog();
+  registerAutoStatus();
 });
 
 Hooks.on("renderCombatTracker", onRenderCombatTracker);
