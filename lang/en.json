@@ -4,8 +4,8 @@
     "Weapons": "Weapons",
     "Settings": {
       "NameMaxLength": {
-        "Name": "Maximum weapon name length",
-        "Hint": "Longer names are shortened with “…” in the Combat Tracker."
+        "Name": "Maximum name length",
+        "Hint": "Longer weapon and spell names are shortened with “…” in the Combat Tracker."
       },
       "WeaponsOwnersOnly": {
         "Name": "Weapons visible to owners only",
@@ -58,7 +58,7 @@
     },
     "Mode": {
       "Localized": "Called shot: 2 AP, cannot be parried or dodged",
-      "Aim": "Aim",
+      "Aim": "Aim: one click = +1 AP (+10%), two = +2 AP (+20%)",
       "AimLevel": "Aim: +{bonus} to the test ({ap} AP)",
       "Wait": "Wait: no AP cost, drops in initiative and passes the turn to the next",
       "Channel": "Channel power (1 AP): one click = One Step, two = Two Steps, three = Three Steps"
