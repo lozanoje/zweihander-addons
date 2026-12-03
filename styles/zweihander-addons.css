@@ -525,3 +525,9 @@ li.combatant .token-initiative .zwh-roll-icon {
 li.combatant .token-initiative .zwh-roll-icon:hover {
   background-image: var(--zwh-roll-icon-hover);
 }
+
+/* Arma o hechizo usado, visible para quien no ve la lista completa: solo informa, no se pulsa */
+.zwh-addons button.zwh-weapon--used:disabled {
+  opacity: 1;
+  cursor: default;
+}

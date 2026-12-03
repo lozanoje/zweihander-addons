@@ -4,7 +4,7 @@ import { makeWeaponDraggable, registerDropTarget } from "./drag-drop.mjs";
 import { canSeeStatus } from "./permissions.mjs";
 import {
   aimLevel, channelLevel, cycleAim, cycleChannel, isLocalized, isMagicVisible, isVisible, modifiersOf,
-  toggleLocalized, toggleMagicVisible, toggleVisible
+  toggleLocalized, toggleMagicVisible, toggleVisible, attackMessageOf, spellMessageOf
 } from "./combat-state.mjs";
 import { buildAttackLine, buildDamageLine, buildSpellLine, buildStressLine } from "./combat-rows.mjs";
 import { SPELL_COST, principleKey, rollSpellCast, spellsOf } from "./spell-roll.mjs";
@@ -346,7 +346,9 @@ function buildRow(combatant, combat) {
 /** Fila 2: objetivos, armas y, a su derecha, localizar, apuntar y esperar. */
 function buildTargetsLine(combatant, combat) {
   const targets = buildTargets(combatant, combat);
-  const weapons = buildWeapons(combatant);
+  // Quien no ve la lista de armas, ve solo la que se ha usado en el ataque que muestra la fila siguiente.
+  const fullList = buildWeapons(combatant);
+  const weapons = fullList.length ? fullList : buildUsedWeapon(combatant);
   const modes = buildModeButtons(combatant, combat);
   if (!targets.length && !weapons.length && !modes.length) return null;
 
@@ -443,7 +445,9 @@ export const listedSpells = (actor) => spellsOf(actor);
 
 /** Primera línea del marco de magia: objetivos, hechizos y, tras ellos, canalizar. */
 function buildMagicLine(combatant, combat) {
-  const spells = buildSpells(combatant);
+  // Quien no ve la lista de hechizos, ve solo el que se ha lanzado (el de la fila siguiente).
+  const fullList = buildSpells(combatant);
+  const spells = fullList.length ? fullList : buildUsedSpell(combatant);
   if (!spells.length) return null;
 
   const line = document.createElement("div");
@@ -456,6 +460,47 @@ function buildMagicLine(combatant, combat) {
 }
 
 /** Botones de hechizo: igual que las armas (nombre abreviado, se pueden arrastrar sobre un objetivo). */
+/* ---------------- Lo que se ha usado, aunque la lista esté oculta ---------------- */
+
+/** ¿Se oculta a este usuario la lista de armas y hechizos del combatiente? (ajuste "solo propietarios") */
+const listsHidden = (actor) => !!actor && game.settings.get(MODULE_ID, "weaponsOwnersOnly") && !actor.isOwner;
+
+/**
+ * Arma ("weaponId") o hechizo ("spellId") concretos de una tarjeta de tirada, buscados en el actor
+ * que la lanzó. Devuelve null si no se puede saber (tarjeta sin ese dato o objeto borrado).
+ */
+export function usedItemOf(message, key) {
+  const data = message?.flags?.zweihander?.skillTestData;
+  const id = data?.testConfiguration?.[key];
+  const actor = id && data?.actorUuid ? fromUuidSync(data.actorUuid) : null;
+  return actor?.items?.get(id) ?? null;
+}
+
+/** Botón sin acción con el nombre de lo usado (nombre cortado como el resto de armas y hechizos). */
+function usedButton(item, extraClass = "") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `zwh-weapon zwh-weapon--used inline-control ${extraClass}`.trim();
+  btn.textContent = truncate(item.name, game.settings.get(MODULE_ID, "nameMaxLength"));
+  btn.dataset.tooltip = item.name;
+  btn.disabled = true;
+  return btn;
+}
+
+/** El arma del último ataque del combatiente, si su lista de armas está oculta. */
+function buildUsedWeapon(combatant) {
+  if (!listsHidden(combatant.actor)) return [];
+  const item = usedItemOf(attackMessageOf(combatant.id), "weaponId");
+  return item ? [usedButton(item)] : [];
+}
+
+/** El hechizo del último lanzamiento del combatiente, si su lista de hechizos está oculta. */
+function buildUsedSpell(combatant) {
+  if (!listsHidden(combatant.actor)) return [];
+  const item = usedItemOf(spellMessageOf(combatant.id), "spellId");
+  return item ? [usedButton(item, "zwh-spell")] : [];
+}
+
 function buildSpells(combatant) {
   const actor = combatant.actor;
   if (!actor) return [];
