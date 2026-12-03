@@ -32,6 +32,32 @@ Notas:
 - Volver a tirar no cuesta PA, y esquivar o parar desde otra vía distinta a los botones de la tarjeta tampoco.
 
 
+## Quién ve los PA, el daño y el estrés
+
+Los cuadrados de puntos de acción y el panel de daño y estrés del tracker se muestran así:
+
+**Con el módulo `zweihander-party-sidebar` activo**
+
+- Si tienes permiso de **observador** (o superior) sobre algún actor del grupo: ves los de **todos** los actores del grupo.
+- Si no: se queda como siempre.
+
+**Sin `zweihander-party-sidebar`**
+
+- Si tienes permiso de **observador** (o superior) sobre algún actor de tipo `character`: ves los de **todos** los `character`.
+- Si no: se queda como siempre.
+
+Los PNJ y las criaturas solo se ven si tienes permiso de observador sobre ellos (como siempre); observar uno **no** te da acceso a los personajes que no observas.
+
+En todos los casos **solo puedes pulsar los cuadrados de PA de los actores de los que eres propietario**; el resto son de solo lectura. El GM lo ve y lo puede pulsar todo.
+
+Notas:
+
+- Esto solo **amplía** lo visible: lo que ya observabas lo sigues viendo, como antes.
+- «Actor del grupo» es el que está marcado como miembro en `zweihander-party-sidebar` (su flag `party`). Si ese módulo está instalado pero desactivado, cuenta como no activo.
+- El marcador de umbral de la fila de daño **no** cambia: solo se muestra a quien observa al actor objetivo, para no revelar los umbrales de los PNJ.
+- Foundry puede no enviar a un jugador los actores sobre los que no tiene ningún permiso; de esos no hay nada que mostrar aunque la regla lo permita. Con permiso Limitado sí llegan.
+- El tracker se repinta solo cuando cambian los permisos de un actor, su pertenencia al grupo o se crean o borran actores. Activar o desactivar `zweihander-party-sidebar` requiere recargar el mundo, como cualquier módulo.
+
 Cómo hacen que Parar, Esquivar y Daño actúen sobre el objetivo
 
 Cada botón del tracker pulsa el botón correspondiente de la tarjeta de chat, así que se ejecuta la acción real del sistema (incluido el aviso de puntos de acción). Antes de pulsar:

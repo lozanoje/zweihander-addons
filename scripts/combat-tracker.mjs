@@ -1,7 +1,7 @@
 import { MODULE_ID, applyStoredTargets, getTargetIds, tokenImage } from "./targets.mjs";
 import { rollWeaponAttack } from "./weapon-roll.mjs";
 import { makeWeaponDraggable, registerDropTarget } from "./drag-drop.mjs";
-import { canSeeStatus } from "./permissions.mjs";
+import { createCombatStatusPolicy } from "./permissions.mjs";
 import {
   aimLevel, channelLevel, cycleAim, cycleChannel, isLocalized, isMagicVisible, isVisible, modifiersOf,
   toggleLocalized, toggleMagicVisible, toggleVisible, attackMessageOf, spellMessageOf
@@ -41,6 +41,9 @@ export function onRenderCombatTracker(app, html) {
   const combat = app.viewed ?? game.combat;
   if (!root || !combat) return;
 
+  // Quién ve PA, daño y estrés: se calcula una vez por repintado.
+  const canSeeStatus = createCombatStatusPolicy();
+
   root.querySelectorAll("li.combatant[data-combatant-id]").forEach((li) => {
     li.querySelectorAll(".zwh-addons, .zwh-tracks, .zwh-combat-toggle, .zwh-magic-toggle").forEach((el) => el.remove());
     li.classList.remove("zwh-has-row", "zwh-has-tracks");
@@ -61,7 +64,7 @@ export function onRenderCombatTracker(app, html) {
       li.append(tracks);
     }
 
-    const row = buildRow(combatant, combat);
+    const row = buildRow(combatant, combat, canSeeStatus);
     if (!row) {
       if (tracks) watchLayout(li, () => { placeTracks(li); ensureRollButton(li); });
       return;
@@ -298,7 +301,7 @@ function addMagicToggle(li, combatant) {
  *   fila 3: resultado de su último ataque y botones (solo si hay tarjeta de ataque)
  *   fila 4: último daño, marcador y botones (solo si hay tarjeta de daño)
  */
-function buildRow(combatant, combat) {
+function buildRow(combatant, combat, canSeeStatus) {
   const row = document.createElement("div");
   row.className = "zwh-addons zwh-row";
 

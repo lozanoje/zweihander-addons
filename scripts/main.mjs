@@ -106,10 +106,18 @@ Hooks.on("updateToken", (doc, changes) => {
   if (moved || retargeted || statsChanged) refreshTracker();
 });
 
-// Puntos de acción, daño y estrés.
+// Puntos de acción, daño y estrés. También cuando cambia quién los ve: permisos del actor o su
+// pertenencia al grupo (flag de zweihander-party-sidebar), y al crear o borrar actores (cambia si
+// el usuario es propietario de algún actor).
 Hooks.on("updateActor", (actor, changes) => {
-  if (foundry.utils.hasProperty(changes, "system.stats")) refreshTracker();
+  if (
+    foundry.utils.hasProperty(changes, "system.stats") ||
+    foundry.utils.hasProperty(changes, "ownership") ||
+    foundry.utils.hasProperty(changes, `flags.${game.system.id}.party`)
+  ) refreshTracker();
 });
+Hooks.on("createActor", refreshTracker);
+Hooks.on("deleteActor", refreshTracker);
 Hooks.on("deleteToken", refreshTracker);
 Hooks.on("canvasReady", refreshTracker);
 
