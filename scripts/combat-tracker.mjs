@@ -45,7 +45,7 @@ export function onRenderCombatTracker(app, html) {
   const canSeeStatus = createCombatStatusPolicy();
 
   root.querySelectorAll("li.combatant[data-combatant-id]").forEach((li) => {
-    li.querySelectorAll(".zwh-addons, .zwh-tracks, .zwh-combat-toggle, .zwh-magic-toggle").forEach((el) => el.remove());
+    li.querySelectorAll(".zwh-addons, .zwh-tracks, .zwh-combat-toggle, .zwh-magic-toggle, .zwh-wait-toggle").forEach((el) => el.remove());
     li.classList.remove("zwh-has-row", "zwh-has-tracks");
 
     const combatant = combat.combatants.get(li.dataset.combatantId);
@@ -56,6 +56,9 @@ export function onRenderCombatTracker(app, html) {
 
     // Botón espada (Combate): muestra/oculta las filas 2, 3 y 4.
     addCombatToggle(li, combatant);
+
+    // Botón Esperar: va después de espada y grimorio (el grimorio se inserta luego, justo tras la espada).
+    addWaitToggle(li, combatant, combat);
 
     // Marcadores de daño y estrés, en vertical a la derecha del retrato.
     const tracks = canSeeStatus(combatant.actor) ? buildTracks(combatant.actor) : null;
@@ -296,6 +299,31 @@ function addMagicToggle(li, combatant) {
 }
 
 /**
+ * Botón "Esperar" (flecha abajo) en la primera fila, a la derecha de los botones de Combate y Magia.
+ * Sin coste de PA; solo en el turno del propio combatiente y solo para quien lo controla.
+ */
+function addWaitToggle(li, combatant, combat) {
+  if (!combatant.actor?.isOwner) return;
+  const controls = li.querySelector(".combatant-controls");
+  if (!controls) return;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `inline-control combatant-control icon ${ICON_WAIT} zwh-wait-toggle`;
+  btn.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.Mode.Wait");
+  btn.setAttribute("aria-label", game.i18n.localize("ZWH_ADDONS.Mode.Wait"));
+  btn.disabled = !(combat.started && combat.combatant?.id === combatant.id);
+  btn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    waitTurn(combat, combatant);
+  });
+
+  const anchor = controls.querySelector(".zwh-magic-toggle") ?? controls.querySelector(".zwh-combat-toggle");
+  if (anchor) anchor.after(btn);
+  else controls.append(btn);
+}
+
+/**
  * Segunda línea del combatiente: [PA bajo el retrato] [marco gris con las filas 2, 3 y 4].
  *   fila 2: [diana] [targets] [espadas] [armas]
  *   fila 3: resultado de su último ataque y botones (solo si hay tarjeta de ataque)
@@ -346,13 +374,13 @@ function buildRow(combatant, combat, canSeeStatus) {
   return row;
 }
 
-/** Fila 2: objetivos, armas y, a su derecha, localizar, apuntar y esperar. */
+/** Fila 2: objetivos, armas y, a su derecha, localizar y apuntar. */
 function buildTargetsLine(combatant, combat) {
   const targets = buildTargets(combatant, combat);
   // Quien no ve la lista de armas, ve solo la que se ha usado en el ataque que muestra la fila siguiente.
   const fullList = buildWeapons(combatant);
   const weapons = fullList.length ? fullList : buildUsedWeapon(combatant);
-  const modes = buildModeButtons(combatant, combat);
+  const modes = buildModeButtons(combatant);
   if (!targets.length && !weapons.length && !modes.length) return null;
 
   const line = document.createElement("div");
@@ -367,9 +395,9 @@ function buildTargetsLine(combatant, combat) {
   return line;
 }
 
-/* ---------------- Localizar, apuntar y esperar ---------------- */
+/* ---------------- Localizar y apuntar (y el icono de esperar) ---------------- */
 
-/** Iconos de los botones de la fila 2 (cámbialos aquí si prefieres otros). */
+/** Iconos de los botones de la fila 2 y del botón Esperar de la primera fila (cámbialos aquí si prefieres otros). */
 const ICON_LOCALIZED = "fa-solid fa-head-side";
 const ICON_AIM = "fa-solid fa-eye";
 const ICON_WAIT = "fa-solid fa-arrow-down";
@@ -387,10 +415,9 @@ function modeButton(iconClasses, extraClass) {
 /**
  * - Cabeza: ataque localizado (rojo al activarse): cuesta 2 PA y no se puede parar ni esquivar.
  * - Ojo: apuntar; cada clic cicla 1 (naranja, +10, 1 PA) -> 2 (rojo, +20, 2 PA) -> desactivado.
- * - Flecha abajo: esperar (sin coste de PA); solo en el turno del propio combatiente.
- * Solo para quien controla al combatiente.
+ * Solo para quien controla al combatiente. Esperar ya no está aquí: es el botón de la primera fila.
  */
-function buildModeButtons(combatant, combat) {
+function buildModeButtons(combatant) {
   if (!combatant.actor?.isOwner) return [];
 
   // Localizado
@@ -422,16 +449,7 @@ function buildModeButtons(combatant, combat) {
     paintAim(cycleAim(combatant.id));
   });
 
-  // Esperar
-  const wait = modeButton(ICON_WAIT, "zwh-mode--wait");
-  wait.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.Mode.Wait");
-  wait.disabled = !(combat.started && combat.combatant?.id === combatant.id);
-  wait.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    waitTurn(combat, combatant);
-  });
-
-  return [head, aim, wait];
+  return [head, aim];
 }
 
 function icon(classes, tooltipKey) {

@@ -233,6 +233,12 @@ li.combatant.zwh-has-tracks {
   color: var(--zh-clr-aqua, #689d6a);
 }
 
+/* Esperar: solo se puede en el turno del propio combatiente */
+.zwh-wait-toggle:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 /* Cuadrado gris como el de los botones de las tarjetas de chat */
 .zwh-combat {
   display: flex;
@@ -476,7 +482,7 @@ li.combatant.zwh-has-tracks {
 .zwh-addons button.zwh-mode--channel.channel-2 { --zwh-mode-bg: #ef6c00; }
 .zwh-addons button.zwh-mode--channel.channel-3 { --zwh-mode-bg: #c62828; }
 
-/* Botones de modo (localizado, apuntar, esperar, canalizar): todos con marco verde de esquinas redondeadas, también activos (el relleno de color va dentro del marco) */
+/* Botones de modo (localizado, apuntar, canalizar): todos con marco verde de esquinas redondeadas, también activos (el relleno de color va dentro del marco) */
 .zwh-addons button.zwh-mode,
 .zwh-addons button.zwh-mode.active,
 .zwh-addons button.zwh-mode:hover:not(:disabled),
