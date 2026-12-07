@@ -1,7 +1,7 @@
 import { MODULE_ID, applyStoredTargets, getTargetIds, tokenImage } from "./targets.mjs";
 import { rollWeaponAttack } from "./weapon-roll.mjs";
 import { makeWeaponDraggable, registerDropTarget } from "./drag-drop.mjs";
-import { createCombatStatusPolicy } from "./permissions.mjs";
+import { createCombatStatusPolicy, isHiddenTarget } from "./permissions.mjs";
 import {
   aimLevel, channelLevel, cycleAim, cycleChannel, isLocalized, isMagicVisible, isVisible, modifiersOf,
   toggleLocalized, toggleMagicVisible, toggleVisible, attackMessageOf, spellMessageOf
@@ -379,7 +379,7 @@ function buildRow(combatant, combat, canSee) {
 
 /** Fila 2: objetivos, armas y, a su derecha, localizar y apuntar. */
 function buildTargetsLine(combatant, combat, canSee) {
-  const targets = buildTargets(combatant, combat);
+  const targets = buildTargets(combatant, combat, canSee);
   // Quien no ve la lista de armas, ve solo la que se ha usado en el ataque que muestra la fila siguiente.
   const fullList = buildWeapons(combatant, canSee);
   const weapons = fullList.length ? fullList : buildUsedWeapon(combatant, canSee);
@@ -487,7 +487,7 @@ function buildMagicLine(combatant, combat, canSee) {
 
   const line = document.createElement("div");
   line.className = "zwh-line zwh-line-magic";
-  const targets = buildTargets(combatant, combat);
+  const targets = buildTargets(combatant, combat, canSee);
   if (targets.length) line.append(icon("fa-solid fa-bullseye", "ZWH_ADDONS.Targets"), ...targets);
   line.append(icon("fa-solid fa-book-sparkles", "ZWH_ADDONS.Spells"), ...spells);
   line.append(buildChannelButton(combatant)); // todos lo ven; solo su propietario lo puede pulsar
@@ -594,7 +594,7 @@ function buildChannelButton(combatant) {
 
 /* ---------------- Targets ---------------- */
 
-function buildTargets(combatant, combat) {
+function buildTargets(combatant, combat, canSee) {
   // combat.scene puede ser null (combates no ligados a una escena): se usa la
   // escena del propio token, que es siempre la que lo contiene.
   const sourceDoc = combatant.token ?? canvas.scene?.tokens.get(combatant.tokenId);
@@ -607,6 +607,17 @@ function buildTargets(combatant, combat) {
   for (const id of getTargetIds(sourceDoc)) {
     const targetDoc = scene.tokens.get(id);
     if (!targetDoc) continue;
+
+    // Ficha oculta que el usuario no puede identificar: solo una interrogación, sin imagen ni nombre
+    // y sin resaltarla ni centrar la vista en ella.
+    if (isHiddenTarget(targetDoc, canSee)) {
+      const unknown = document.createElement("span");
+      unknown.className = "zwh-target zwh-target--unknown";
+      unknown.textContent = "?";
+      unknown.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.TargetUnknown");
+      entries.push(unknown);
+      continue;
+    }
 
     const entry = document.createElement("span");
     entry.className = "zwh-target";

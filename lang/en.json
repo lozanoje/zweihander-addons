@@ -100,6 +100,7 @@
       "RelaunchFailed": "{name} could not be moved. See the console (F12) for details."
     },
     "NotOwner": "only its owner can use it",
-    "TargetInvisible": "{name}'s token is not visible to you."
+    "TargetInvisible": "{name}'s token is not visible to you.",
+    "TargetUnknown": "Unknown target"
   }
 }

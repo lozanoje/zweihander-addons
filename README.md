@@ -50,7 +50,7 @@ Notas:
 | Esperar | Todos | Propietario del combatiente, en su turno (el resto, en gris) |
 | Puntos de acción | Regla de visibilidad | Propietario del actor |
 | Marcadores de daño y estrés | Regla de visibilidad | Nadie |
-| Objetivos | Todos | Todos: resaltan la ficha en el lienzo y centran la vista, solo si el usuario ve esa ficha |
+| Objetivos | Todos. Una ficha **oculta** sale como «?», sin imagen ni nombre, salvo para quien ve el estado de su actor (la regla de visibilidad de arriba); sin sidebar, quien observa a ese actor | Todos: resaltan la ficha en el lienzo y centran la vista, solo si el usuario ve esa ficha. El «?» no se puede pulsar |
 | Armas y hechizos | Regla de visibilidad; si no, solo el usado en el último ataque o hechizo, en gris | Propietario |
 | Localizado, apuntar y canalizar | Todos | Propietario (el resto, en gris) |
 | Resultado del ataque o hechizo | Todos | Nadie |
@@ -70,6 +70,7 @@ Lo que no se puede pulsar aparece en gris. En la tarjeta de ataque y en la de he
 Notas:
 
 - Que los botones de las tarjetas funcionen sigue dependiendo también del sistema: pulsan el botón de la tarjeta de chat, que el sistema habilita según el personaje asignado o la ficha seleccionada. Un botón del tracker nunca está más habilitado de lo que lo está el de la tarjeta; estas reglas solo añaden grises.
+- Lo de los objetivos ocultos vale también para el icono de objetivo de las tarjetas de ataque y de daño del chat (imagen y nombres del tooltip). Se decide al pintar la tarjeta, así que si luego cambian los permisos o se muestra la ficha, hay que recargar el chat para que lo refleje.
 - Las gotas y los rayos los ve todo el mundo, pero el umbral exacto (y el nombre del objetivo) solo aparece en el tooltip de quien puede observar al actor.
 - Foundry puede no enviar a un jugador los actores sobre los que no tiene ningún permiso; de esos no hay nada que mostrar aunque la regla lo permita. Con permiso Limitado sí llegan.
 - El tracker se repinta solo cuando cambian los permisos de un actor, su pertenencia al grupo, un objeto equipado o se crean o borran actores. Activar o desactivar `zweihander-party-sidebar` requiere recargar el mundo.

@@ -100,6 +100,7 @@
       "RelaunchFailed": "No se pudo mover a {name}. Más detalles en la consola (F12)."
     },
     "NotOwner": "solo su propietario puede usarlo",
-    "TargetInvisible": "La ficha de {name} no es visible para ti."
+    "TargetInvisible": "La ficha de {name} no es visible para ti.",
+    "TargetUnknown": "Objetivo desconocido"
   }
 }

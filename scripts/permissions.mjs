@@ -20,6 +20,15 @@ export const isPartyMember = (actor) => !!actor?.getFlag(game.system.id, "party"
 export const isCharacter = (actor) => actor?.type === "character";
 
 /**
+ * ¿Se le oculta a este usuario la identidad de un objetivo? Una ficha oculta (token oculto) solo la
+ * identifica quien ve el estado de su actor, con la misma regla que los PA y el daño (observador del
+ * actor, o de alguien del grupo si zweihander-party-sidebar está activo). El GM la ve siempre.
+ * @param {TokenDocument|null} tokenDoc
+ * @param {(actor: Actor|null|undefined) => boolean} canSee Regla de createCombatStatusPolicy
+ */
+export const isHiddenTarget = (tokenDoc, canSee) => !!tokenDoc?.hidden && !canSee(tokenDoc.actor);
+
+/**
  * Crea la regla que decide, para este repintado del tracker, si el usuario ve el estado de un
  * actor: los puntos de acción, el daño y el estrés, y también sus listas de armas y hechizos. Se
  * calcula una vez por repintado para no recorrer los actores por cada combatiente.
