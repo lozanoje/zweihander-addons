@@ -60,17 +60,6 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true
   });
-
-  game.settings.register(MODULE_ID, "weaponsOwnersOnly", {
-    name: "ZWH_ADDONS.Settings.WeaponsOwnersOnly.Name",
-    hint: "ZWH_ADDONS.Settings.WeaponsOwnersOnly.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    requiresReload: false,
-    onChange: () => refreshTracker()
-  });
 });
 
 Hooks.once("ready", () => {

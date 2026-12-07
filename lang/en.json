@@ -7,10 +7,6 @@
         "Name": "Maximum name length",
         "Hint": "Longer weapon and spell names are shortened with “…” in the Combat Tracker."
       },
-      "WeaponsOwnersOnly": {
-        "Name": "Weapons visible to owners only",
-        "Hint": "Enabled: only the actor's owners see its equipped weapons in the Combat Tracker. Disabled: everyone sees them (only owners can roll)."
-      },
       "CanvasFollowsSelection": {
         "Name": "Canvas targets follow the selected token",
         "Hint": "When you select a token or when its turn starts, the targets shown on the canvas become the ones stored for that token (the same ones the Combat Tracker shows). Disabled: the canvas does not change when selecting or when the turn changes."
@@ -54,7 +50,13 @@
       "CounterspellUnavailable": "the target must be a magick user, different from the caster, and you must control it",
       "CounterspellCritical": "a critical success cannot be countered",
       "CounterspellFailed": "a failure or a critical failure cannot be countered",
-      "BlockedGunpowder": "a Gunpowder attack cannot be parried or dodged"
+      "BlockedGunpowder": "a Gunpowder attack cannot be parried or dodged",
+      "NotOwnerActor": "only the actor's owner can use it",
+      "NotOwnerTarget": "only the first target's owner can use it",
+      "BlockedRepeatCritical": "a critical cannot be repeated",
+      "BlockedRepeatFumble": "a fumble cannot be repeated",
+      "BlockedNoShield": "a ranged attack can only be parried with a shield",
+      "BlockedDodgeMelee": "a melee attack cannot be dodged"
     },
     "Mode": {
       "Localized": "Called shot: 2 AP, cannot be parried or dodged",
@@ -96,6 +98,8 @@
     },
     "Move": {
       "RelaunchFailed": "{name} could not be moved. See the console (F12) for details."
-    }
+    },
+    "NotOwner": "only its owner can use it",
+    "TargetInvisible": "{name}'s token is not visible to you."
   }
 }

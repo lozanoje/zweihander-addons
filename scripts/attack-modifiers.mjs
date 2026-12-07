@@ -23,12 +23,12 @@ let pending = null;
  * @param {object} [options]
  * @param {boolean} [options.localized]
  * @param {number} [options.aim]
- * @param {object|null} [options.range] Resultado de checkAttackDistance: { band, difficulty, noFury, gunpowder, furyAdjust }
+ * @param {object|null} [options.range] Resultado de checkAttackDistance: { mode, band, difficulty, noFury, gunpowder, furyAdjust }
  */
 export function setPendingAttack(actorUuid, { localized = false, aim = 0, range = null } = {}) {
   pending = {
     actorUuid, localized, aim,
-    band: range?.band, gunpowder: range?.gunpowder, noFury: range?.noFury,
+    mode: range?.mode, band: range?.band, gunpowder: range?.gunpowder, noFury: range?.noFury,
     rangeDifficulty: range?.difficulty ?? 0, furyAdjust: range?.furyAdjust ?? 0
   };
 }
@@ -50,7 +50,7 @@ export function clearPendingAttack() {
 
 export const getPendingAttack = () => pending;
 
-/** Información del ataque guardada en la tarjeta de chat: { localized, aim, band, gunpowder, noFury } */
+/** Información del ataque guardada en la tarjeta de chat: { localized, aim, mode, band, gunpowder, noFury } (mode: melee, thrown o ranged) */
 export const attackInfoOf = (message) => message?.getFlag?.(MODULE_ID, "attackInfo") ?? {};
 
 export function registerAttackModifiers() {
@@ -63,11 +63,11 @@ export function registerAttackModifiers() {
     }
     const test = message.flags?.zweihander?.skillTestData;
     if (test?.testType !== "weapon" || test.actorUuid !== pending.actorUuid) return;
-    const { localized, aim, band, gunpowder, noFury, reroll } = pending;
+    const { localized, aim, mode, band, gunpowder, noFury, reroll } = pending;
     if (reroll) pending = null; // una repetición solo hereda una vez
     // Solo se guarda lo que tiene valor (el tracker lee estos datos para parar/esquivar y la furia).
     const info = Object.fromEntries(
-      Object.entries({ localized, aim, band, gunpowder, noFury }).filter(([, value]) => value)
+      Object.entries({ localized, aim, mode, band, gunpowder, noFury }).filter(([, value]) => value)
     );
     if (!Object.keys(info).length) return;
     message.updateSource({ [`flags.${MODULE_ID}.attackInfo`]: info });
