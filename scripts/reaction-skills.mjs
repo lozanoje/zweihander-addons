@@ -35,7 +35,8 @@ const matches = (skill, wanted) =>
 
 /**
  * De las habilidades del actor que encajan con alguna entrada, la de valor más alto (atributo primario +
- * bonus, igual que el sistema). En un empate gana la última, como en el cálculo del sistema.
+ * bonus, igual que el sistema). En un empate gana la primera: la que va antes en la lista y, si una entrada es
+ * un atributo que cubre varias habilidades empatadas, la primera del actor.
  * @returns {{skill: Item, chance: number}|null} Null si no tiene ninguna.
  */
 export function bestSkillOf(actor, entries) {
@@ -47,7 +48,7 @@ export function bestSkillOf(actor, entries) {
       if (skill.type !== "skill" || taken.has(skill) || !matches(skill, wanted)) continue;
       taken.add(skill);
       const chance = actor.getSkillChance(skill);
-      if (!best || chance >= best.chance) best = { skill, chance };
+      if (!best || chance > best.chance) best = { skill, chance };
     }
   }
   return best;
