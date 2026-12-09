@@ -22,6 +22,14 @@
       "DistanceRules": {
         "Name": "Distance rules for attacks",
         "Hint": "When attacking with a weapon from the Combat Tracker, the distance between the attacker's token and its target is measured: melee (engaged), thrown weapons, ranged weapons (ranges and difficulty) and the Reach and Gunpowder qualities. If the attack is not allowed, a warning is shown."
+      },
+      "CreatureParrySkills": {
+        "Name": "Creature and NPC parry skills",
+        "Hint": "Skills creatures and NPCs parry with: they use the highest-valued one they have. Comma separated; you can use skill names or a primary attribute (e.g. Combat) to include every skill based on it. Defaults to all Combat skills (as the system does). If empty or the actor has none of them, the system's choice is used. Characters use what their sheet says."
+      },
+      "CreatureDodgeSkills": {
+        "Name": "Creature and NPC dodge skills",
+        "Hint": "Skills creatures and NPCs dodge with: they use the highest-valued one they have. Comma separated (skill names or a primary attribute). Defaults to Coordination. If empty or the actor has none of them, the system setting \"Creature dodge skill\" is used. Characters use what their sheet says."
       }
     },
     "NoTokenOnCanvas": "Cannot target: the token is not on the scene being viewed.",

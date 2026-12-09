@@ -10,8 +10,32 @@ import { registerAttackModifiers } from "./attack-modifiers.mjs";
 import { registerStressOnFumble } from "./stress.mjs";
 import { registerSpellDialog } from "./spell-roll.mjs";
 import { registerAutoStatus } from "./auto-status.mjs";
+import { registerReactionSkills } from "./reaction-skills.mjs";
 
 Hooks.once("init", () => {
+  // Habilidades con las que paran y esquivan los PNJ y las criaturas (ver reaction-skills.mjs). Como el ajuste
+  // del sistema «Habilidad de esquiva de criatura»: de mundo, texto y con recarga al cambiarlas.
+  game.settings.register(MODULE_ID, "creatureParrySkills", {
+    name: "ZWH_ADDONS.Settings.CreatureParrySkills.Name",
+    hint: "ZWH_ADDONS.Settings.CreatureParrySkills.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: "Combat",
+    requiresReload: true
+  });
+
+  game.settings.register(MODULE_ID, "creatureDodgeSkills", {
+    name: "ZWH_ADDONS.Settings.CreatureDodgeSkills.Name",
+    hint: "ZWH_ADDONS.Settings.CreatureDodgeSkills.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: "Coordination",
+    requiresReload: true
+  });
+  registerReactionSkills();
+
   game.settings.register(MODULE_ID, "nameMaxLength", {
     name: "ZWH_ADDONS.Settings.NameMaxLength.Name",
     hint: "ZWH_ADDONS.Settings.NameMaxLength.Hint",

@@ -76,6 +76,22 @@ Notas:
 - El tracker se repinta solo cuando cambian los permisos de un actor, su pertenencia al grupo, un objeto equipado o se crean o borran actores. Activar o desactivar `zweihander-party-sidebar` requiere recargar el mundo.
 - Ya no existe el ajuste «Armas solo para propietarios»: la visibilidad de las listas la decide la regla de arriba.
 
+## Habilidad con la que se para y se esquiva
+
+Al pulsar Parar o Esquivar, la tirada la hace el sistema con la habilidad que tenga asignada el actor que reacciona:
+
+- **Personajes:** la que pone en su hoja el desplegable «Parada» o «Esquiva». El módulo no lo toca.
+- **PNJ y criaturas:** el sistema usa como parada la mejor de **todas** sus habilidades basadas en Combate (también las de distancia: un PNJ con buen arco para con «A simples dist») y como esquiva la del ajuste del sistema «Habilidad de esquiva de criatura». La hoja de PNJ comparte esta lógica con la de criatura.
+
+Dos ajustes del módulo permiten cambiarlo para PNJ y criaturas. Son de texto, con las habilidades separadas por comas, y piden recargar al cambiarlos (igual que el ajuste del sistema):
+
+- **«Habilidades de parada de criaturas y pnjs»** (por defecto `Combat`).
+- **«Habilidades de esquiva de criaturas y pnjs»** (por defecto `Coordination`).
+
+Cada entrada puede ser el nombre de una habilidad o un atributo primario: `Combat` incluye todas las habilidades basadas en Combate, con independencia de su nombre. El PNJ o la criatura usa la habilidad de **valor más alto** (atributo primario + bonus) entre las que tenga de la lista. Si hay empate gana la que va última en la lista (con un atributo, la última del actor, como hace el sistema). Si el ajuste está vacío, o el actor no tiene ninguna de las habilidades, se queda lo que decidía el sistema. Con los valores por defecto el resultado es el mismo que el del sistema: no cambia nada hasta que los edites. Por ejemplo, `Simple Melee, Martial Melee` evita que un PNJ pare con su arco.
+
+La habilidad y el valor de parada y esquiva que muestra la hoja de esos actores siguen la misma regla, para que coincidan con la tirada. En un PNJ o criatura con el modo manual activado solo cambia la habilidad: el valor lo escribe el GM y es el que usa la tirada.
+
 Cómo hacen que Parar, Esquivar y Daño actúen sobre el objetivo
 
 Cada botón del tracker pulsa el botón correspondiente de la tarjeta de chat, así que se ejecuta la acción real del sistema (incluido el aviso de puntos de acción). Antes de pulsar:

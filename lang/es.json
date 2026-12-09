@@ -22,6 +22,14 @@
       "DistanceRules": {
         "Name": "Reglas de distancia en los ataques",
         "Hint": "Al atacar con un arma desde el Asistente de Combate se mide la distancia entre el token atacante y su objetivo: cuerpo a cuerpo (trabado), arrojadizas, armas a distancia (alcances y dificultad) y las cualidades Alcance y Pólvora. Si no se puede atacar, avisa."
+      },
+      "CreatureParrySkills": {
+        "Name": "Habilidades de parada de criaturas y pnjs",
+        "Hint": "Habilidades con las que paran los PNJ y las criaturas: usan la de valor más alto que tengan. Separadas por comas; puedes poner nombres de habilidad o un atributo primario (p. ej. Combat) para incluir todas las habilidades basadas en él. Por defecto, todas las de Combat (como hace el sistema). Si está vacío o el actor no tiene ninguna, se usa lo que decide el sistema. Los personajes usan lo que pone su hoja."
+      },
+      "CreatureDodgeSkills": {
+        "Name": "Habilidades de esquiva de criaturas y pnjs",
+        "Hint": "Habilidades con las que esquivan los PNJ y las criaturas: usan la de valor más alto que tengan. Separadas por comas (nombres de habilidad o un atributo primario). Por defecto, Coordination. Si está vacío o el actor no tiene ninguna, se usa el ajuste del sistema «Habilidad de esquiva de criatura». Los personajes usan lo que pone su hoja."
       }
     },
     "NoTokenOnCanvas": "No se puede poner como objetivo: el token no está en la escena que se está viendo.",
