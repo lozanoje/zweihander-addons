@@ -33,6 +33,20 @@ li.combatant.zwh-has-row > .token-name {
   gap: 2px;
   cursor: pointer;
 }
+.zwh-target--unknown {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-light-primary, #999);
+  border-radius: 50%;
+  background: var(--zh-clr-bg3, #504945);
+  color: var(--zh-clr-fg3, #bdae93);
+  font-size: 0.75rem;
+  font-weight: bold;
+  line-height: 1;
+  cursor: default;
+}
 .zwh-target img {
   width: 20px;
   height: 20px;
@@ -84,6 +98,18 @@ li.combatant.zwh-drop-hover {
   transform: translateY(-50%);
   border-radius: 50%;
   cursor: pointer;
+}
+.zwh-chat-target--unknown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid var(--zh-clr-aqua, #689d6a);
+  background: var(--zh-clr-bg3, #504945);
+  color: var(--zh-clr-fg3, #bdae93);
+  font-size: 1.6rem;
+  font-weight: bold;
+  cursor: default;
 }
 .zwh-chat-target img {
   display: block;

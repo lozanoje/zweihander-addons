@@ -7,10 +7,6 @@
         "Name": "Longitud máxima de nombres",
         "Hint": "Los nombres más largos de armas y hechizos se acortan con «…» en el Asistente de Combate."
       },
-      "WeaponsOwnersOnly": {
-        "Name": "Armas solo para propietarios",
-        "Hint": "Activado: solo los propietarios del actor ven sus armas equipadas en el Asistente de Combate. Desactivado: las ve todo el mundo (solo los propietarios pueden tirar)."
-      },
       "CanvasFollowsSelection": {
         "Name": "Objetivos del lienzo según el token seleccionado",
         "Hint": "Al seleccionar un token o al llegar su turno, los objetivos marcados en el lienzo pasan a ser los que ese token tiene guardados (los mismos que muestra el asistente de combate). Desactivado: el lienzo no cambia al seleccionar ni al cambiar de turno."
@@ -26,6 +22,14 @@
       "DistanceRules": {
         "Name": "Reglas de distancia en los ataques",
         "Hint": "Al atacar con un arma desde el Asistente de Combate se mide la distancia entre el token atacante y su objetivo: cuerpo a cuerpo (trabado), arrojadizas, armas a distancia (alcances y dificultad) y las cualidades Alcance y Pólvora. Si no se puede atacar, avisa."
+      },
+      "CreatureParrySkills": {
+        "Name": "Habilidades de parada de criaturas y pnjs",
+        "Hint": "Habilidades con las que paran los PNJ y las criaturas: usan la de valor más alto que tengan. Separadas por comas; puedes poner nombres de habilidad o un atributo primario (p. ej. Combat) para incluir todas las habilidades basadas en él. Por defecto, todas las de Combat (como hace el sistema). Si está vacío o el actor no tiene ninguna, se usa lo que decide el sistema. Los personajes usan lo que pone su hoja."
+      },
+      "CreatureDodgeSkills": {
+        "Name": "Habilidades de esquiva de criaturas y pnjs",
+        "Hint": "Habilidades con las que esquivan los PNJ y las criaturas: usan la de valor más alto que tengan. Separadas por comas (nombres de habilidad o un atributo primario). Por defecto, Coordination. Si está vacío o el actor no tiene ninguna, se usa el ajuste del sistema «Habilidad de esquiva de criatura». Los personajes usan lo que pone su hoja."
       }
     },
     "NoTokenOnCanvas": "No se puede poner como objetivo: el token no está en la escena que se está viendo.",
@@ -54,7 +58,13 @@
       "CounterspellUnavailable": "el objetivo debe ser usuario de magia, y distinto del lanzador, y debes controlarlo",
       "CounterspellCritical": "un crítico no se puede contrahechizar",
       "CounterspellFailed": "un fallo o una pifia no se pueden contrahechizar",
-      "BlockedGunpowder": "no se puede parar ni esquivar un ataque con un arma de Pólvora"
+      "BlockedGunpowder": "no se puede parar ni esquivar un ataque con un arma de Pólvora",
+      "NotOwnerActor": "solo el propietario del actor puede usarlo",
+      "NotOwnerTarget": "solo el propietario del primer objetivo puede usarlo",
+      "BlockedRepeatCritical": "un crítico no se puede repetir",
+      "BlockedRepeatFumble": "una pifia no se puede repetir",
+      "BlockedNoShield": "un ataque a distancia solo se puede parar con un escudo",
+      "BlockedDodgeMelee": "un ataque cuerpo a cuerpo no se puede esquivar"
     },
     "Mode": {
       "Localized": "Ataque localizado: 2 PA y no se puede parar ni esquivar",
@@ -96,6 +106,9 @@
     },
     "Move": {
       "RelaunchFailed": "No se pudo mover a {name}. Más detalles en la consola (F12)."
-    }
+    },
+    "NotOwner": "solo su propietario puede usarlo",
+    "TargetInvisible": "La ficha de {name} no es visible para ti.",
+    "TargetUnknown": "Objetivo desconocido"
   }
 }

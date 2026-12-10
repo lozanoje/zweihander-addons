@@ -1,7 +1,7 @@
 import { MODULE_ID, applyStoredTargets, getTargetIds, tokenImage } from "./targets.mjs";
 import { rollWeaponAttack } from "./weapon-roll.mjs";
 import { makeWeaponDraggable, registerDropTarget } from "./drag-drop.mjs";
-import { createCombatStatusPolicy } from "./permissions.mjs";
+import { createCombatStatusPolicy, isHiddenTarget } from "./permissions.mjs";
 import {
   aimLevel, channelLevel, cycleAim, cycleChannel, isLocalized, isMagicVisible, isVisible, modifiersOf,
   toggleLocalized, toggleMagicVisible, toggleVisible, attackMessageOf, spellMessageOf
@@ -41,8 +41,8 @@ export function onRenderCombatTracker(app, html) {
   const combat = app.viewed ?? game.combat;
   if (!root || !combat) return;
 
-  // Quién ve PA, daño y estrés: se calcula una vez por repintado.
-  const canSeeStatus = createCombatStatusPolicy();
+  // Quién ve PA, daño, estrés y las listas de armas y hechizos: se calcula una vez por repintado.
+  const canSee = createCombatStatusPolicy();
 
   root.querySelectorAll("li.combatant[data-combatant-id]").forEach((li) => {
     li.querySelectorAll(".zwh-addons, .zwh-tracks, .zwh-combat-toggle, .zwh-magic-toggle, .zwh-wait-toggle").forEach((el) => el.remove());
@@ -61,13 +61,13 @@ export function onRenderCombatTracker(app, html) {
     addWaitToggle(li, combatant, combat);
 
     // Marcadores de daño y estrés, en vertical a la derecha del retrato.
-    const tracks = canSeeStatus(combatant.actor) ? buildTracks(combatant.actor) : null;
+    const tracks = canSee(combatant.actor) ? buildTracks(combatant.actor) : null;
     if (tracks) {
       li.classList.add("zwh-has-tracks");
       li.append(tracks);
     }
 
-    const row = buildRow(combatant, combat, canSeeStatus);
+    const row = buildRow(combatant, combat, canSee);
     if (!row) {
       if (tracks) watchLayout(li, () => { placeTracks(li); ensureRollButton(li); });
       return;
@@ -300,19 +300,22 @@ function addMagicToggle(li, combatant) {
 
 /**
  * Botón "Esperar" (flecha abajo) en la primera fila, a la derecha de los botones de Combate y Magia.
- * Sin coste de PA; solo en el turno del propio combatiente y solo para quien lo controla.
+ * Lo ven todos. Sin coste de PA; solo se puede pulsar en el turno del propio combatiente y solo
+ * quien lo controla (el resto lo ve en gris).
  */
 function addWaitToggle(li, combatant, combat) {
-  if (!combatant.actor?.isOwner) return;
+  if (!combatant.actor) return;
   const controls = li.querySelector(".combatant-controls");
   if (!controls) return;
 
+  const owner = combatant.actor.isOwner;
+  const label = game.i18n.localize("ZWH_ADDONS.Mode.Wait") + (owner ? "" : ` · ${game.i18n.localize("ZWH_ADDONS.NotOwner")}`);
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = `inline-control combatant-control icon ${ICON_WAIT} zwh-wait-toggle`;
-  btn.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.Mode.Wait");
-  btn.setAttribute("aria-label", game.i18n.localize("ZWH_ADDONS.Mode.Wait"));
-  btn.disabled = !(combat.started && combat.combatant?.id === combatant.id);
+  btn.dataset.tooltip = label;
+  btn.setAttribute("aria-label", label);
+  btn.disabled = !(owner && combat.started && combat.combatant?.id === combatant.id);
   btn.addEventListener("click", (ev) => {
     ev.stopPropagation();
     waitTurn(combat, combatant);
@@ -329,20 +332,20 @@ function addWaitToggle(li, combatant, combat) {
  *   fila 3: resultado de su último ataque y botones (solo si hay tarjeta de ataque)
  *   fila 4: último daño, marcador y botones (solo si hay tarjeta de daño)
  */
-function buildRow(combatant, combat, canSeeStatus) {
+function buildRow(combatant, combat, canSee) {
   const row = document.createElement("div");
   row.className = "zwh-addons zwh-row";
 
-  const ap = canSeeStatus(combatant.actor) ? buildActionPoints(combatant.actor) : null;
+  const ap = canSee(combatant.actor) ? buildActionPoints(combatant.actor) : null;
 
   const lines = [
-    buildTargetsLine(combatant, combat),
+    buildTargetsLine(combatant, combat, canSee),
     buildAttackLine(combatant),
     buildDamageLine(combatant),
     buildStressLine(combatant)
   ].filter(Boolean);
   // Marco de magia (botón grimorio): hechizos con canalizar y resultado del último hechizo.
-  const magicLines = [buildMagicLine(combatant, combat), buildSpellLine(combatant)].filter(Boolean);
+  const magicLines = [buildMagicLine(combatant, combat, canSee), buildSpellLine(combatant)].filter(Boolean);
   if (!ap && !lines.length && !magicLines.length) return null;
 
   if (ap) {
@@ -375,11 +378,11 @@ function buildRow(combatant, combat, canSeeStatus) {
 }
 
 /** Fila 2: objetivos, armas y, a su derecha, localizar y apuntar. */
-function buildTargetsLine(combatant, combat) {
-  const targets = buildTargets(combatant, combat);
+function buildTargetsLine(combatant, combat, canSee) {
+  const targets = buildTargets(combatant, combat, canSee);
   // Quien no ve la lista de armas, ve solo la que se ha usado en el ataque que muestra la fila siguiente.
-  const fullList = buildWeapons(combatant);
-  const weapons = fullList.length ? fullList : buildUsedWeapon(combatant);
+  const fullList = buildWeapons(combatant, canSee);
+  const weapons = fullList.length ? fullList : buildUsedWeapon(combatant, canSee);
   const modes = buildModeButtons(combatant);
   if (!targets.length && !weapons.length && !modes.length) return null;
 
@@ -415,19 +418,26 @@ function modeButton(iconClasses, extraClass) {
 /**
  * - Cabeza: ataque localizado (rojo al activarse): cuesta 2 PA y no se puede parar ni esquivar.
  * - Ojo: apuntar; cada clic cicla 1 (naranja, +10, 1 PA) -> 2 (rojo, +20, 2 PA) -> desactivado.
- * Solo para quien controla al combatiente. Esperar ya no está aquí: es el botón de la primera fila.
+ * Los ve todo el mundo; solo los pulsa quien controla al combatiente (el resto, en gris).
+ * Esperar ya no está aquí: es el botón de la primera fila.
  */
 function buildModeButtons(combatant) {
-  if (!combatant.actor?.isOwner) return [];
+  if (!combatant.actor) return [];
+  const owner = combatant.actor.isOwner;
+  const note = owner ? "" : ` · ${game.i18n.localize("ZWH_ADDONS.NotOwner")}`;
 
   // Localizado
   const head = modeButton(ICON_LOCALIZED, "zwh-mode--localized");
   head.classList.toggle("active", isLocalized(combatant.id));
-  head.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.Mode.Localized");
-  head.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    head.classList.toggle("active", toggleLocalized(combatant.id));
-  });
+  head.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.Mode.Localized") + note;
+  if (owner) {
+    head.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      head.classList.toggle("active", toggleLocalized(combatant.id));
+    });
+  } else {
+    head.disabled = true;
+  }
 
   // Apuntar
   const aim = modeButton(ICON_AIM, "zwh-mode--aim");
@@ -439,15 +449,19 @@ function buildModeButtons(combatant) {
     aim.classList.toggle("aim-2", level === 2);
     aim.classList.toggle("active", level > 0);
     badge.textContent = level ? String(level) : "";
-    aim.dataset.tooltip = level
+    aim.dataset.tooltip = (level
       ? game.i18n.format("ZWH_ADDONS.Mode.AimLevel", { bonus: aimBonus(level), ap: level })
-      : game.i18n.localize("ZWH_ADDONS.Mode.Aim");
+      : game.i18n.localize("ZWH_ADDONS.Mode.Aim")) + note;
   };
   paintAim(aimLevel(combatant.id));
-  aim.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    paintAim(cycleAim(combatant.id));
-  });
+  if (owner) {
+    aim.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      paintAim(cycleAim(combatant.id));
+    });
+  } else {
+    aim.disabled = true;
+  }
 
   return [head, aim];
 }
@@ -465,26 +479,23 @@ function icon(classes, tooltipKey) {
 export const listedSpells = (actor) => spellsOf(actor);
 
 /** Primera línea del marco de magia: objetivos, hechizos y, tras ellos, canalizar. */
-function buildMagicLine(combatant, combat) {
+function buildMagicLine(combatant, combat, canSee) {
   // Quien no ve la lista de hechizos, ve solo el que se ha lanzado (el de la fila siguiente).
-  const fullList = buildSpells(combatant);
-  const spells = fullList.length ? fullList : buildUsedSpell(combatant);
+  const fullList = buildSpells(combatant, canSee);
+  const spells = fullList.length ? fullList : buildUsedSpell(combatant, canSee);
   if (!spells.length) return null;
 
   const line = document.createElement("div");
   line.className = "zwh-line zwh-line-magic";
-  const targets = buildTargets(combatant, combat);
+  const targets = buildTargets(combatant, combat, canSee);
   if (targets.length) line.append(icon("fa-solid fa-bullseye", "ZWH_ADDONS.Targets"), ...targets);
   line.append(icon("fa-solid fa-book-sparkles", "ZWH_ADDONS.Spells"), ...spells);
-  if (combatant.actor.isOwner) line.append(buildChannelButton(combatant));
+  line.append(buildChannelButton(combatant)); // todos lo ven; solo su propietario lo puede pulsar
   return line;
 }
 
 /** Botones de hechizo: igual que las armas (nombre abreviado, se pueden arrastrar sobre un objetivo). */
 /* ---------------- Lo que se ha usado, aunque la lista esté oculta ---------------- */
-
-/** ¿Se oculta a este usuario la lista de armas y hechizos del combatiente? (ajuste "solo propietarios") */
-const listsHidden = (actor) => !!actor && game.settings.get(MODULE_ID, "weaponsOwnersOnly") && !actor.isOwner;
 
 /**
  * Arma ("weaponId") o hechizo ("spellId") concretos de una tarjeta de tirada, buscados en el actor
@@ -509,26 +520,25 @@ function usedButton(item, extraClass = "") {
 }
 
 /** El arma del último ataque del combatiente, si su lista de armas está oculta. */
-function buildUsedWeapon(combatant) {
-  if (!listsHidden(combatant.actor)) return [];
+function buildUsedWeapon(combatant, canSee) {
+  if (!combatant.actor || canSee(combatant.actor)) return [];
   const item = usedItemOf(attackMessageOf(combatant.id), "weaponId");
   return item ? [usedButton(item)] : [];
 }
 
 /** El hechizo del último lanzamiento del combatiente, si su lista de hechizos está oculta. */
-function buildUsedSpell(combatant) {
-  if (!listsHidden(combatant.actor)) return [];
+function buildUsedSpell(combatant, canSee) {
+  if (!combatant.actor || canSee(combatant.actor)) return [];
   const item = usedItemOf(spellMessageOf(combatant.id), "spellId");
   return item ? [usedButton(item, "zwh-spell")] : [];
 }
 
-function buildSpells(combatant) {
+function buildSpells(combatant, canSee) {
   const actor = combatant.actor;
-  if (!actor) return [];
+  if (!actor || !canSee(actor)) return [];
 
-  const ownersOnly = game.settings.get(MODULE_ID, "weaponsOwnersOnly");
+  // Los ve quien puede observar al actor; solo su propietario puede lanzarlos.
   const isOwner = actor.isOwner;
-  if (ownersOnly && !isOwner) return [];
 
   const max = game.settings.get(MODULE_ID, "nameMaxLength");
   return listedSpells(actor).map((spell) => {
@@ -555,6 +565,8 @@ function buildSpells(combatant) {
 
 /** Canalizar: cada clic cicla 1 (naranja claro) -> 2 (naranja oscuro) -> 3 (rojo) -> desactivado. Cuesta 1 PA en cualquier nivel. */
 function buildChannelButton(combatant) {
+  const owner = !!combatant.actor?.isOwner;
+  const note = owner ? "" : ` · ${game.i18n.localize("ZWH_ADDONS.NotOwner")}`;
   const btn = modeButton("fa-solid fa-wand-magic-sparkles", "zwh-mode--channel");
   const badge = document.createElement("span");
   badge.className = "zwh-mode-badge";
@@ -564,21 +576,25 @@ function buildChannelButton(combatant) {
     for (let n = 1; n <= 3; n++) btn.classList.toggle(`channel-${n}`, level === n);
     btn.classList.toggle("active", level > 0);
     badge.textContent = level ? String(level) : "";
-    btn.dataset.tooltip = level
+    btn.dataset.tooltip = (level
       ? `${game.i18n.localize(`ZWEI.rolls.channel${level}`)} · 1 PA`
-      : game.i18n.localize("ZWH_ADDONS.Mode.Channel");
+      : game.i18n.localize("ZWH_ADDONS.Mode.Channel")) + note;
   };
   paint(channelLevel(combatant.id));
-  btn.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    paint(cycleChannel(combatant.id));
-  });
+  if (owner) {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      paint(cycleChannel(combatant.id));
+    });
+  } else {
+    btn.disabled = true;
+  }
   return btn;
 }
 
 /* ---------------- Targets ---------------- */
 
-function buildTargets(combatant, combat) {
+function buildTargets(combatant, combat, canSee) {
   // combat.scene puede ser null (combates no ligados a una escena): se usa la
   // escena del propio token, que es siempre la que lo contiene.
   const sourceDoc = combatant.token ?? canvas.scene?.tokens.get(combatant.tokenId);
@@ -592,6 +608,17 @@ function buildTargets(combatant, combat) {
     const targetDoc = scene.tokens.get(id);
     if (!targetDoc) continue;
 
+    // Ficha oculta que el usuario no puede identificar: solo una interrogación, sin imagen ni nombre
+    // y sin resaltarla ni centrar la vista en ella.
+    if (isHiddenTarget(targetDoc, canSee)) {
+      const unknown = document.createElement("span");
+      unknown.className = "zwh-target zwh-target--unknown";
+      unknown.textContent = "?";
+      unknown.dataset.tooltip = game.i18n.localize("ZWH_ADDONS.TargetUnknown");
+      entries.push(unknown);
+      continue;
+    }
+
     const entry = document.createElement("span");
     entry.className = "zwh-target";
 
@@ -604,8 +631,15 @@ function buildTargets(combatant, combat) {
     const token = sameScene ? targetDoc.object : null;
     entry.addEventListener("pointerenter", () => token?._onHoverIn?.(new Event("hover")));
     entry.addEventListener("pointerleave", () => token?._onHoverOut?.(new Event("hover")));
+    // Como "Resaltar ficha" del tracker: ping en el lienzo y centrar la vista, solo si el usuario ve la ficha.
     entry.addEventListener("click", () => {
-      if (token) canvas.animatePan({ x: token.center.x, y: token.center.y });
+      if (!token) return;
+      if (!token.visible) {
+        ui.notifications.warn(game.i18n.format("ZWH_ADDONS.TargetInvisible", { name: targetDoc.name }));
+        return;
+      }
+      canvas.ping(token.center);
+      canvas.animatePan({ x: token.center.x, y: token.center.y });
     });
 
     entries.push(entry);
@@ -615,15 +649,12 @@ function buildTargets(combatant, combat) {
 
 /* ---------------- Armas ---------------- */
 
-function buildWeapons(combatant) {
+function buildWeapons(combatant, canSee) {
   const actor = combatant.actor;
-  if (!actor) return [];
+  if (!actor || !canSee(actor)) return [];
 
-  // Activado (por defecto): solo los propietarios ven las armas.
-  // Desactivado: las ve todo el mundo, pero solo los propietarios pueden tirar.
-  const ownersOnly = game.settings.get(MODULE_ID, "weaponsOwnersOnly");
+  // Las ve quien puede observar al actor; solo su propietario puede tirar.
   const isOwner = actor.isOwner;
-  if (ownersOnly && !isOwner) return [];
 
   const max = game.settings.get(MODULE_ID, "nameMaxLength");
   return listedWeapons(actor).map((weapon) => {

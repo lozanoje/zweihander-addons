@@ -7,7 +7,8 @@ import { MODULE_ID, applyStoredTargets } from "./targets.mjs";
  *  - visible: si las filas 2, 3 y 4 de un combatiente se muestran (botón espada). Por defecto, ocultas.
  *  - attackMsg / damageMsg / stressMsg: última tarjeta de ataque, de daño y de estrés (por pifia)
  *    del combatiente (filas 3, 4 y 5).
- *  - localized / aim: modificadores del próximo ataque (localizado, apuntar 1 o 2).
+ *  - localized / aim / channel: modificadores del próximo ataque (localizado, apuntar 1 o 2) y canalizar.
+ *    Se copian a un flag del combatiente (ver publishModes) para que el resto de usuarios los vean.
  *
  * Turnos: cuando le toca a un combatiente se borra su información de las filas 3 y 4 y se
  * muestran sus filas; cuando pierde el turno se ocultan, sin borrar nada.
@@ -21,6 +22,9 @@ const spellMsg = new Map();
 const counters = new Map();
 /** Filas de magia (botón grimorio) visibles. */
 const magicVisible = new Map();
+/** Flag del combatiente donde se comparte el estado de localizado, apuntar y canalizar. */
+const MODES_FLAG = "modes";
+
 /** Canalizar del próximo hechizo: 0 (no), 1, 2 o 3 pasos. */
 const channel = new Map();
 /** Modificadores del próximo ataque de cada combatiente. */
@@ -52,6 +56,7 @@ export function cycleChannel(combatantId) {
   const next = (channelLevel(combatantId) + 1) % 4;
   if (next) channel.set(combatantId, next);
   else channel.delete(combatantId);
+  publishModes(combatantId);
   return next;
 }
 
@@ -64,9 +69,10 @@ export function toggleVisible(combatantId) {
 export const isLocalized = (combatantId) => localized.has(combatantId);
 
 export function toggleLocalized(combatantId) {
-  if (localized.delete(combatantId)) return false;
-  localized.add(combatantId);
-  return true;
+  const next = !localized.delete(combatantId);
+  if (next) localized.add(combatantId);
+  publishModes(combatantId);
+  return next;
 }
 
 /** Apuntar: 0 = no, 1 = +10 (1 PA), 2 = +20 (2 PA). */
@@ -77,6 +83,7 @@ export function cycleAim(combatantId) {
   const next = (aimLevel(combatantId) + 1) % 3;
   if (next) aim.set(combatantId, next);
   else aim.delete(combatantId);
+  publishModes(combatantId);
   return next;
 }
 
@@ -87,6 +94,59 @@ function resetModifiers(combatantId) {
   localized.delete(combatantId);
   aim.delete(combatantId);
   channel.delete(combatantId);
+  clearPublishedModes(combatantId);
+}
+
+/* ---- Compartir localizado / apuntar / canalizar con el resto de usuarios ---- */
+
+const combatantOf = (combatantId) => game.combat?.combatants.get(combatantId);
+const warnShare = (err) => console.warn(`${MODULE_ID} | no se pudo compartir el estado del combatiente`, err);
+
+/**
+ * Copia el estado de localizado, apuntar y canalizar al flag del combatiente, para que lo vean (en gris)
+ * los usuarios que no lo controlan y para que un cambio del GM llegue al jugador. Es un reflejo: la
+ * lectura sigue siendo la local, así que si escribir el flag falla, quien lo controla no nota nada.
+ * Se escriben siempre los tres valores porque Foundry fusiona los objetos de un flag al actualizarlo.
+ */
+function publishModes(combatantId) {
+  const combatant = combatantOf(combatantId);
+  if (!combatant?.isOwner) return;
+  const state = { localized: localized.has(combatantId), aim: aimLevel(combatantId), channel: channelLevel(combatantId) };
+  const empty = !state.localized && !state.aim && !state.channel;
+  try {
+    if (!empty) combatant.setFlag(MODULE_ID, MODES_FLAG, state)?.catch?.(warnShare);
+    else if (combatant.getFlag(MODULE_ID, MODES_FLAG)) combatant.unsetFlag(MODULE_ID, MODES_FLAG)?.catch?.(warnShare);
+  } catch (err) {
+    warnShare(err);
+  }
+}
+
+/**
+ * Al cambiar de turno cada cliente borra su estado local; el flag lo borra un solo cliente: el GM activo
+ * y, si no hay ninguno, quien controla al combatiente.
+ */
+function clearPublishedModes(combatantId) {
+  const combatant = combatantOf(combatantId);
+  if (!combatant?.getFlag(MODULE_ID, MODES_FLAG)) return;
+  const writer = game.users.activeGM ? game.users.activeGM.isSelf : combatant.isOwner;
+  if (!writer) return;
+  try {
+    combatant.unsetFlag(MODULE_ID, MODES_FLAG)?.catch?.(warnShare);
+  } catch (err) {
+    warnShare(err);
+  }
+}
+
+/** Lleva al estado local lo que otro cliente (o una sesión anterior) dejó en el flag del combatiente. */
+function loadModes(combatant) {
+  const id = combatant.id;
+  const shared = combatant.getFlag(MODULE_ID, MODES_FLAG) ?? {};
+  if (shared.localized) localized.add(id);
+  else localized.delete(id);
+  if (shared.aim) aim.set(id, shared.aim);
+  else aim.delete(id);
+  if (shared.channel) channel.set(id, shared.channel);
+  else channel.delete(id);
 }
 
 /** Resultado (0 pifia, 1 fallo, 2 éxito, 3 crítico) de la parada o esquiva contra esa tarjeta de ataque, si se ha tirado. */
@@ -221,6 +281,17 @@ export function recordReaction(message) {
 /** @param {() => void} onChange Se llama cuando hay que volver a pintar el tracker. */
 export function registerCombatState(onChange) {
   activeCombatantId = game.combat?.combatant?.id ?? null;
+
+  // Quien entra con el combate empezado recoge lo que ya estaba marcado.
+  game.combat?.combatants.forEach((combatant) => loadModes(combatant));
+
+  // Otro usuario cambió localizado / apuntar / canalizar de un combatiente.
+  Hooks.on("updateCombatant", (combatant, changes) => {
+    const shared = changes?.flags?.[MODULE_ID];
+    if (!shared || !("modes" in shared || `-=${MODES_FLAG}` in shared)) return;
+    loadModes(combatant);
+    onChange();
+  });
 
   Hooks.on("createChatMessage", (message) => {
     const recorded = recordMessage(message, game.combat);

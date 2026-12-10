@@ -3,12 +3,14 @@ import { attackInfoOf } from "./attack-modifiers.mjs";
 import { attackMessageOf, damageMessageOf, reactionMessage, counterOutcome, reactionOutcome, spellMessageOf, stressMessageOf } from "./combat-state.mjs";
 import { canCounterspell, counterBlockedReason, counterDifficulty, rollCounterspell, spellTargetActor, COUNTERSPELL_COST } from "./spell-roll.mjs";
 import { canSeeStatus } from "./permissions.mjs";
+import { reactionRuleBlock } from "./reaction-rules.mjs";
 import { MODULE_ID, setCanvasTargets } from "./targets.mjs";
 
 /** Claves de ZWEI.chatskill.* según el resultado numérico (0 = pifia ... 3 = crítico). */
 const OUTCOME_KEYS = ["criticalfailure", "failure", "success", "criticalsuccess"];
 
 /** Resultados: 0 pifia, 1 fallo, 2 éxito, 3 crítico (ZweihanderDice.OUTCOME_TYPES). */
+const FUMBLE = 0;
 const FAILURE = 1;
 const SUCCESS = 2;
 const CRITICAL = 3;
@@ -64,10 +66,11 @@ function proxyButton({ messageId, selector, icon, labelKey, before, result, rero
   // El botón mide lo que el texto; el icono se superpone en la esquina inferior derecha (por CSS).
   btn.append(label, i);
 
-  // Acción que las reglas impiden (p. ej. parar un ataque localizado): gris y sin poder pulsarse.
+  // Acción que las reglas o los permisos impiden (p. ej. parar un ataque localizado): gris y sin poder
+  // pulsarse. Si ya tiene el color de un resultado, lo conserva (atenuado por estar desactivado).
   if (blocked) {
     btn.disabled = true;
-    btn.classList.add("zwh-btn--blocked");
+    if (typeof result !== "number") btn.classList.add("zwh-btn--blocked");
     btn.dataset.tooltip = `${fullText} · ${game.i18n.localize(blocked)}`;
     return btn;
   }
@@ -105,6 +108,37 @@ function targetAttackTargets(message) {
 }
 
 /**
+ * Actor de un objetivo guardado en una tarjeta. La de ataque guarda el uuid del token y la de daño
+ * el del actor, así que se admiten los dos.
+ */
+function targetActor(target) {
+  const doc = target?.uuid ? fromUuidSync(target.uuid) : null;
+  return doc?.documentName === "Actor" ? doc : (doc?.actor ?? null);
+}
+
+/** Actor del primer objetivo del ataque: el que puede parar o esquivar. */
+const firstTargetActor = (message) => targetActor(attackTargets(message)[0]);
+
+/**
+ * Quién puede pulsar qué (el resto lo ve en gris):
+ *  - el propietario del actor que ataca: repetir, daño, explotar, aplicar;
+ *  - el propietario del primer objetivo: parar, esquivar (y contrahechizo, en spell-roll.mjs).
+ * Motivos (claves de traducción) cuando el usuario no es ese propietario.
+ */
+const NOT_OWNER_ACTOR = "ZWH_ADDONS.Row.NotOwnerActor";
+const NOT_OWNER_TARGET = "ZWH_ADDONS.Row.NotOwnerTarget";
+
+/**
+ * Un crítico no se puede repetir y una pifia tampoco (en gris, pero a la vista). Si no, solo el
+ * propietario del actor que ha tirado.
+ */
+function repeatBlock(outcome, actor) {
+  if (outcome === CRITICAL) return "ZWH_ADDONS.Row.BlockedRepeatCritical";
+  if (outcome === FUMBLE) return "ZWH_ADDONS.Row.BlockedRepeatFumble";
+  return actor?.isOwner ? null : NOT_OWNER_ACTOR;
+}
+
+/**
  * Motivo por el que el defensor no puede parar ni esquivar un ataque (clave de traducción), o null.
  * Un ataque localizado o con un arma de Pólvora no se puede parar ni esquivar, y tampoco uno con resultado crítico.
  */
@@ -123,18 +157,24 @@ export function reactionBlockedReason(attackMessage) {
  * no tira si no queda, reutiliza la dificultad y solo abre el diálogo con Mayús) y no cuesta PA.
  */
 function reactionButton(attackMessage, kind, icon, labelKey) {
-  const blocked = reactionBlockedReason(attackMessage);
-  if (blocked) return proxyButton({ messageId: attackMessage.id, selector: `.skill-test-${kind}`, icon, labelKey, blocked });
+  const defender = firstTargetActor(attackMessage);
+  // Las reglas del combate valen para todos: si impiden la reacción, gris para cualquiera.
+  const ruleBlock = reactionBlockedReason(attackMessage) ?? reactionRuleBlock(attackMessage, kind, defender);
+  if (ruleBlock) return proxyButton({ messageId: attackMessage.id, selector: `.skill-test-${kind}`, icon, labelKey, blocked: ruleBlock });
 
+  // Si se puede, solo reacciona el propietario del primer objetivo; el resto lo ve en gris. Sin objetivo
+  // guardado, el GM sigue pudiendo reaccionar por la ficha que tenga seleccionada.
+  const mayReact = defender ? defender.isOwner : game.user.isGM;
+  const notOwner = mayReact ? null : NOT_OWNER_TARGET;
   const previous = reactionMessage(attackMessage.id, kind);
   return previous
     ? proxyButton({
         messageId: previous.id, selector: ".skill-test-reroll", icon, labelKey,
-        result: reactionOutcome(attackMessage.id, kind), reroll: true
+        result: reactionOutcome(attackMessage.id, kind), reroll: true, blocked: notOwner
       })
     : proxyButton({
         messageId: attackMessage.id, selector: `.skill-test-${kind}`, icon, labelKey,
-        before: () => controlAttackTarget(attackMessage)
+        before: () => controlAttackTarget(attackMessage), blocked: notOwner
       });
 }
 
@@ -157,18 +197,20 @@ export function buildAttackLine(combatant) {
   line.append(label);
 
   const messageId = message.id;
-  if (outcome >= FAILURE) {
-    line.append(
-      proxyButton({ messageId, selector: ".skill-test-reroll", icon: "fas fa-rotate-right", labelKey: "ZWH_ADDONS.Row.Repeat" })
-    );
-  }
+  line.append(
+    proxyButton({
+      messageId, selector: ".skill-test-reroll", icon: "fas fa-rotate-right", labelKey: "ZWH_ADDONS.Row.Repeat",
+      blocked: repeatBlock(outcome, combatant.actor)
+    })
+  );
   if (outcome >= SUCCESS) {
     line.append(
       reactionButton(message, "parry", "ra ra-round-shield", "ZWH_ADDONS.Row.Parry"),
       reactionButton(message, "dodge", "ra ra-player-dodge", "ZWH_ADDONS.Row.Dodge"),
       proxyButton({
         messageId, selector: ".skill-test-damage", icon: "ra ra-sword", labelKey: "ZWH_ADDONS.Row.Damage",
-        before: () => targetAttackTargets(message)
+        before: () => targetAttackTargets(message),
+        blocked: combatant.actor?.isOwner ? null : NOT_OWNER_ACTOR
       })
     );
   }
@@ -197,12 +239,13 @@ export function buildSpellLine(combatant) {
   label.textContent = game.i18n.localize(`ZWEI.chatskill.${OUTCOME_KEYS[outcome]}`);
   line.append(label);
 
-  if (outcome >= FAILURE) {
-    line.append(
-      proxyButton({ messageId: message.id, selector: ".skill-test-reroll", icon: "fas fa-rotate-right", labelKey: "ZWH_ADDONS.Row.Repeat" })
-    );
-  }
-  line.append(counterspellButton(message));
+  line.append(
+    proxyButton({
+      messageId: message.id, selector: ".skill-test-reroll", icon: "fas fa-rotate-right", labelKey: "ZWH_ADDONS.Row.Repeat",
+      blocked: repeatBlock(outcome, combatant.actor)
+    }),
+    counterspellButton(message)
+  );
   return line;
 }
 
@@ -273,10 +316,20 @@ export function buildDamageLine(combatant) {
   const marker = buildMarker(data, total);
   if (marker) line.append(marker);
 
+  // Explotar: el propietario de quien ataca. Aplicar: él, o el propietario de alguno de los objetivos
+  // (en el sistema, cada objetivo aplica su propio daño; el GM, el de todos).
+  const attackerOwns = !!combatant.actor?.isOwner;
+  const targetOwned = (data.targets ?? []).some((t) => targetActor(t)?.isOwner);
   const messageId = message.id;
   line.append(
-    proxyButton({ messageId, selector: ".damage-roll-explode", icon: "fas fa-burst", labelKey: "ZWH_ADDONS.Row.Explode" }),
-    proxyButton({ messageId, selector: ".damage-roll-apply", icon: "fas fa-heart-crack", labelKey: "ZWH_ADDONS.Row.Apply" })
+    proxyButton({
+      messageId, selector: ".damage-roll-explode", icon: "fas fa-burst", labelKey: "ZWH_ADDONS.Row.Explode",
+      blocked: attackerOwns ? null : NOT_OWNER_ACTOR
+    }),
+    proxyButton({
+      messageId, selector: ".damage-roll-apply", icon: "fas fa-heart-crack", labelKey: "ZWH_ADDONS.Row.Apply",
+      blocked: attackerOwns || targetOwned ? null : NOT_OWNER_ACTOR
+    })
   );
   return line;
 }
@@ -285,7 +338,10 @@ export function buildDamageLine(combatant) {
 const DAMAGE_ICONS = { heart: "fa-solid fa-heart", drops: "fa-solid fa-droplet", skull: "fa-solid fa-skull" };
 const STRESS_ICONS = { heart: "fa-solid fa-brain", drops: "fa-solid fa-bolt", skull: "fa-solid fa-bed" };
 
-/** Marcador frente al umbral de daño del primer objetivo (solo si el usuario puede ver su estado). */
+/**
+ * Marcador frente al umbral de daño del primer objetivo. Lo ven todos; el umbral exacto (y el
+ * nombre del objetivo) solo en el tooltip de quien puede observar al actor.
+ */
 function buildMarker(data, total) {
   const first = data.targets?.[0];
   const actor = first ? fromUuidSync(first.uuid) : null;
@@ -301,13 +357,13 @@ function buildStressMarker(target, total) {
 }
 
 function markerElement(actor, threshold, total, icons, family) {
-  if (!canSeeStatus(actor) || typeof threshold !== "number" || typeof total !== "number") return null;
+  if (typeof threshold !== "number" || typeof total !== "number") return null;
 
   const { kind, count } = damageMarker(total, threshold);
   const el = document.createElement("span");
   el.className = `zwh-marker zwh-marker-${family}-${kind}`;
-  const label = family === "stress" ? "ZWH_ADDONS.Row.StressThreshold" : "ZWH_ADDONS.Row.Threshold";
-  el.dataset.tooltip = `${game.i18n.localize(label)} (${actor.name}): ${threshold}`;
+  const label = game.i18n.localize(family === "stress" ? "ZWH_ADDONS.Row.StressThreshold" : "ZWH_ADDONS.Row.Threshold");
+  el.dataset.tooltip = canSeeStatus(actor) ? `${label} (${actor.name}): ${threshold}` : label;
 
   for (let n = 0; n < count; n++) {
     const i = document.createElement("i");
@@ -342,9 +398,13 @@ export function buildStressLine(combatant) {
   const marker = buildStressMarker(target, total);
   if (marker) line.append(marker);
 
-  // Solo "Aplicar", igual que la tarjeta del chat (el estrés no explota).
+  // Solo "Aplicar", igual que la tarjeta del chat (el estrés no explota). Solo su propietario.
+  const fumbler = target?.uuid ? fromUuidSync(target.uuid) : null;
   line.append(
-    proxyButton({ messageId: message.id, selector: ".skill-test-peril", icon: "fas fa-heart-crack", labelKey: "ZWH_ADDONS.Row.Apply" })
+    proxyButton({
+      messageId: message.id, selector: ".skill-test-peril", icon: "fas fa-heart-crack", labelKey: "ZWH_ADDONS.Row.Apply",
+      blocked: fumbler?.isOwner ? null : NOT_OWNER_ACTOR
+    })
   );
   return line;
 }

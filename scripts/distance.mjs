@@ -228,7 +228,7 @@ const TRIVIAL = { ok: true, info: null };
  *
  * @param {Item} weapon
  * @param {Token} [attackerToken]
- * @returns {Promise<{ok: boolean, info: object|null}>} info: { band, difficulty, noFury, gunpowder, furyAdjust }
+ * @returns {Promise<{ok: boolean, info: object|null}>} info: { mode, band, difficulty, noFury, gunpowder, furyAdjust }
  */
 export async function checkAttackDistance(weapon, attackerToken) {
   if (!game.settings.get(MODULE_ID, "distanceRules") || !canvas.ready) return TRIVIAL;
@@ -264,12 +264,12 @@ export async function checkAttackDistance(weapon, attackerToken) {
     return { ok: false, info: null };
   }
 
-  const { band, difficulty, noFury, gunpowder } = result.info;
+  const { mode, band, difficulty, noFury, gunpowder } = result.info;
   if (band !== "short") {
     ui.notifications.info(fmt(`Band.${band}`, { distance: round(spaces * unit), difficulty }));
   }
   return {
     ok: true,
-    info: { band, difficulty, noFury, gunpowder, furyAdjust: noFury ? -furyDiceCount(weapon) : 0 }
+    info: { mode, band, difficulty, noFury, gunpowder, furyAdjust: noFury ? -furyDiceCount(weapon) : 0 }
   };
 }
