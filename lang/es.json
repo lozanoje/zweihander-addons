@@ -11,6 +11,10 @@
         "Name": "Objetivos del lienzo según el token seleccionado",
         "Hint": "Al seleccionar un token o al llegar su turno, los objetivos marcados en el lienzo pasan a ser los que ese token tiene guardados (los mismos que muestra el asistente de combate). Desactivado: el lienzo no cambia al seleccionar ni al cambiar de turno."
       },
+      "ItemSounds": {
+        "Name": "Sonidos de armas y hechizos",
+        "Hint": "Reproduce un sonido cuando aparece en el chat un arma o un hechizo. Necesita el módulo PSFX activo."
+      },
       "ApWarning": {
         "Name": "Aviso puntos de acción",
         "Hint": "Avisar cuando se usan más puntos de acción de los disponibles"

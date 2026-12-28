@@ -156,6 +156,10 @@ La dificultad del diálogo se preselecciona (se suma a la de apuntar). A distanc
 - **Estrés a 0 en combate:** el actor recibe el estado «¡Incapacitado!». No es lo mismo que derrotado: es un estado normal y el combatiente no se marca como derrotado.
 - Funciona con actores vinculados y sin vincular (por el delta del token). Los vehículos no tienen estrés y quedan fuera. Los estados solo se aplican: no se quitan al recuperar el marcador.
 
+## Sonidos
+
+Si el módulo [PSFX](https://foundryvtt.com/packages/psfx) está instalado y activo, al aparecer en el chat un arma o un hechizo (ataque, lanzamiento, daño u objeto enviado desde la ficha) suena un efecto al azar de su categoría. Se reconoce por el **nombre del objeto en español** (la lista está en `scripts/sound-library.mjs`). Se puede desactivar en los ajustes. Si usabas la macro de sonidos, deja de ejecutarla para que no suenen dos veces.
+
 ## Movimiento sin PA
 
 Si el actor no tiene PA suficientes para mover y se acepta el aviso, el movimiento se ejecuta igualmente y los PA quedan en 0. Para diagnosticar problemas: `CONFIG.debug.zweihanderAddons = true` en la consola del navegador muestra cada paso.
