@@ -9,9 +9,7 @@ const P = {
     "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-00.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-01.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-02.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-03.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-04.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-05.ogg"
+    "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-03.ogg"
   ],
   espadaMedia: [
     "modules/psfx/library/weapon-attacks/sword/v1/sword-001-00.ogg",
@@ -25,25 +23,19 @@ const P = {
     "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-00.ogg",
     "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-01.ogg",
     "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-02.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-03.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-04.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-05.ogg"
+    "modules/psfx/library/weapon-swooshes/heavy/v1/group01/meleeattack-swoosh-heavy-group01-03.ogg"
   ],
   daga: [
     "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-00.ogg",
     "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-01.ogg",
     "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-02.ogg",
-    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-03.ogg",
-    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-04.ogg",
-    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-05.ogg"
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-03.ogg"
   ],
   hacha: [
     "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-00.ogg",
     "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-01.ogg",
     "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-02.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-03.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-04.ogg",
-    "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-05.ogg"
+    "modules/psfx/library/weapon-swooshes/heavy/v1/group02/meleeattack-swoosh-heavy-group02-03.ogg"
   ],
   contundente: [
     "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-00.ogg",
@@ -59,35 +51,26 @@ const P = {
     "modules/psfx/library/weapon-attacks/spear/v1/spear-001-05.ogg"
   ],
   arco: [
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-001-30ft.ogg",
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-002-30ft.ogg",
     "modules/psfx/library/ranged-weapons/longbow/v1/longbow-003-30ft.ogg",
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-004-30ft.ogg"
+    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-003-60ft.ogg"
   ],
   ballesta: [
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-001-15ft.ogg",
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-002-15ft.ogg",
     "modules/psfx/library/ranged-weapons/longbow/v1/longbow-003-15ft.ogg",
-    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-004-15ft.ogg"
+    "modules/psfx/library/ranged-weapons/longbow/v1/longbow-003-05ft.ogg"
   ],
   arrojadiza: [
     "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-00.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-01.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-02.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-03.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-04.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-05.ogg"
+    "modules/psfx/library/weapon-swooshes/light/v1/group04/meleeattack-swoosh-light-group04-03.ogg"
   ],
   latigo: [
     "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-00.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-01.ogg",
     "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-02.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-03.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-04.ogg",
-    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-05.ogg"
+    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-03.ogg"
   ],
   polvoraLigera: [
-    "modules/psfx/library/ranged-weapons/guns/revolver/single-fire/revolver-single-fire-001-00.ogg",
     "modules/psfx/library/ranged-weapons/guns/revolver/single-fire/revolver-single-fire-001-01.ogg",
     "modules/psfx/library/ranged-weapons/guns/revolver/single-fire/revolver-single-fire-001-02.ogg"
   ],
@@ -97,66 +80,44 @@ const P = {
     "modules/psfx/library/ranged-weapons/guns/revolver/single-fire/revolver-single-fire-001-05.ogg"
   ],
   explosivo: [
-    "modules/psfx/library/3rd-level-spells/fireball/v1/fireball-explosion-01.ogg",
-    "modules/psfx/library/3rd-level-spells/fireball/v1/fireball-explosion-02.ogg",
-    "modules/psfx/library/3rd-level-spells/fireball/v1/fireball-explosion-03.ogg",
-    "modules/psfx/library/3rd-level-spells/fireball/v1/fireball-explosion-04.ogg"
+    "modules/psfx/library/3rd-level-spells/fireball/v1/fireball-explosion-01.ogg"
   ],
   punos: [
-    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-03.ogg",
-    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-04.ogg",
-    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-05.ogg"
+    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-03.ogg"
   ],
 
   // --- MAGIA Y PLEGARÍAS ---
   fuego: [
     "modules/psfx/library/1st-level-spells/burning-hands/v1/burning-hands-01.ogg",
-    "modules/psfx/library/1st-level-spells/burning-hands/v1/burning-hands-02.ogg",
-    "modules/psfx/library/1st-level-spells/burning-hands/v1/burning-hands-03.ogg",
     "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-15ft.ogg",
-    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-002-15ft.ogg"
+    "modules/psfx/library/cantrips/fire-bolt/v2/fire-bolt-002-15ft.ogg"
   ],
   hielo: [
-    "modules/psfx/library/cantrips/ray-of-frost/v1/ray-of-frost-001.ogg",
-    "modules/psfx/library/cantrips/ray-of-frost/v1/ray-of-frost-002.ogg",
     "modules/psfx/library/cantrips/ray-of-frost/v1/ray-of-frost-003.ogg"
   ],
   rayo: [
-    "modules/psfx/library/3rd-level-spells/call-lightning/v1/primary/lightning-strike-001.ogg",
-    "modules/psfx/library/3rd-level-spells/call-lightning/v1/primary/lightning-strike-002.ogg",
-    "modules/psfx/library/3rd-level-spells/call-lightning/v1/primary/lightning-strike-003.ogg"
+    "modules/psfx/library/3rd-level-spells/call-lightning/v1/primary/lightning-strike-001.ogg"
   ],
   acidoVeneno: [
-    "modules/psfx/library/cantrips/acid-splash/v1/acid-splash-001-15ft.ogg",
-    "modules/psfx/library/cantrips/acid-splash/v1/acid-splash-002-15ft.ogg",
-    "modules/psfx/library/cantrips/acid-splash/v1/acid-splash-003-15ft.ogg"
+    "modules/psfx/library/cantrips/acid-splash/v1/acid-splash-003-15ft.ogg",
+    "modules/psfx/library/cantrips/acid-splash/v1/acid-splash-003-30ft.ogg"
   ],
   curacionLuz: [
-    "modules/psfx/library/1st-level-spells/cure-wounds/v1/cure-wounds-00.ogg",
-    "modules/psfx/library/1st-level-spells/cure-wounds/v1/cure-wounds-01.ogg",
-    "modules/psfx/library/1st-level-spells/cure-wounds/v1/cure-wounds-02.ogg",
-    "modules/psfx/library/1st-level-spells/cure-wounds/v1/cure-wounds-03.ogg"
+    "modules/psfx/library/1st-level-spells/cure-wounds/v1/cure-wounds-00.ogg"
   ],
   oscuridadMuerte: [
     "modules/psfx/library/cantrips/toll-the-dead/v1/toll-the-dead-001.ogg",
-    "modules/psfx/library/cantrips/toll-the-dead/v1/toll-the-dead-002.ogg",
-    "modules/psfx/library/cantrips/toll-the-dead/v1/toll-the-dead-003.ogg"
+    "modules/psfx/library/cantrips/toll-the-dead/v1/toll-the-dead-002.ogg"
   ],
   menteIlusion: [
-    "modules/psfx/library/cantrips/mind-sliver/v1/mind-sliver-001.ogg",
-    "modules/psfx/library/cantrips/mind-sliver/v1/mind-sliver-002.ogg",
-    "modules/psfx/library/cantrips/mind-sliver/v1/mind-sliver-003.ogg"
+    "modules/psfx/library/cantrips/mind-sliver/v1/mind-sliver-001.ogg"
   ],
   naturalezaBestia: [
-    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-001.ogg",
-    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-002.ogg",
-    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-003.ogg",
-    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-004.ogg"
+    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-001.ogg"
   ],
   arcanoGeneral: [
     "modules/psfx/library/1st-level-spells/magic-missile/v1/magic-missile-001-15ft.ogg",
-    "modules/psfx/library/1st-level-spells/magic-missile/v1/magic-missile-002-15ft.ogg",
-    "modules/psfx/library/1st-level-spells/magic-missile/v1/magic-missile-003-15ft.ogg"
+    "modules/psfx/library/1st-level-spells/magic-missile/v1/magic-missile-001-30ft.ogg"
   ]
 };
 
