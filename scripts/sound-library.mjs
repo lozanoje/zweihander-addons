@@ -530,6 +530,7 @@ export const SOUND_ENTRIES = {
 
   // --- MAGIA: ARCANO, MOVIMIENTO, SUERTE Y UTILIDAD ---
   "pinchazo": P.arcanoGeneral,
+  "proyectil mágico": P.arcanoGeneral,
   "refracción estelar": P.arcanoGeneral,
   "ábrete sésamo": P.arcanoGeneral,
   "promesa de obsidiana": P.arcanoGeneral,
