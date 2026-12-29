@@ -4,6 +4,84 @@
  */
 
 const P = {
+  garras: [
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-00.ogg",
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-01.ogg",
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-02.ogg",
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-03.ogg"
+  ],
+  mordiscos: [
+    "modules/psfx/library/creature/dragons/roar/dragon-roar-small-001.ogg",
+    "modules/psfx/library/consumables/food-and-drink/consume/consumable-consume-food-bite-soft-01.ogg",
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-01.ogg",
+    "modules/psfx/library/impacts/slashing/v1/meleeattack-impacts-slashing-02.ogg"
+  ],
+  golpes: [
+    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-00.ogg",
+    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-01.ogg",
+    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-02.ogg",
+    "modules/psfx/library/impacts/bludgeoning/v1/meleeattack-impacts-bludgeoning-03.ogg"
+  ],
+  azotes: [
+    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-00.ogg",
+    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-01.ogg",
+    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-02.ogg",
+    "modules/psfx/library/weapon-swooshes/light/v1/group05/meleeattack-swoosh-light-group05-03.ogg"
+  ],
+  fuegoCriatura: [
+    "modules/psfx/library/creature/dragons/attacks/breath-attack-small-fire-001.ogg",
+    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-05ft.ogg",
+    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-15ft.ogg",
+    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-30ft.ogg",
+    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-60ft.ogg",
+    "modules/psfx/library/cantrips/fire-bolt/v1/fire-bolt-001-90ft.ogg"
+  ],
+  zarpasFuego: [
+    "modules/psfx/library/weapon-swooshes/fire/v1/group01/meleeattack-swoosh-magicaleffect-group01-fire-00.ogg",
+    "modules/psfx/library/weapon-swooshes/fire/v1/group01/meleeattack-swoosh-magicaleffect-group01-fire-01.ogg",
+    "modules/psfx/library/weapon-swooshes/fire/v1/group01/meleeattack-swoosh-magicaleffect-group01-fire-02.ogg",
+    "modules/psfx/library/weapon-swooshes/fire/v1/group01/meleeattack-swoosh-magicaleffect-group01-fire-03.ogg"
+  ],
+  frio: [
+    "modules/psfx/library/impacts/magicaleffects/cold/meleeattack-impacts-magicaleffects-cold-00.ogg",
+    "modules/psfx/library/weapon-swooshes/cold/v1/group01/meleeattack-swoosh-magicaleffect-group01-cold-00.ogg",
+    "modules/psfx/library/weapon-swooshes/cold/v1/group01/meleeattack-swoosh-magicaleffect-group01-cold-01.ogg",
+    "modules/psfx/library/weapon-swooshes/cold/v1/group01/meleeattack-swoosh-magicaleffect-group01-cold-02.ogg",
+    "modules/psfx/library/weapon-swooshes/cold/v1/group01/meleeattack-swoosh-magicaleffect-group01-cold-03.ogg"
+  ],
+  espectro: [
+    "modules/psfx/library/weapon-swooshes/necrotic/v1/group01/meleeattack-swoosh-magicaleffect-group01-necrotic-00.ogg",
+    "modules/psfx/library/weapon-swooshes/necrotic/v1/group01/meleeattack-swoosh-magicaleffect-group01-necrotic-01.ogg",
+    "modules/psfx/library/weapon-swooshes/necrotic/v1/group01/meleeattack-swoosh-magicaleffect-group01-necrotic-02.ogg",
+    "modules/psfx/library/weapon-swooshes/necrotic/v1/group01/meleeattack-swoosh-magicaleffect-group01-necrotic-03.ogg"
+  ],
+  elemental: [
+    "modules/psfx/library/weapon-swooshes/lightning/v1/group01/meleeattack-swoosh-magicaleffect-group01-lightning-00.ogg",
+    "modules/psfx/library/weapon-swooshes/lightning/v1/group01/meleeattack-swoosh-magicaleffect-group01-lightning-01.ogg",
+    "modules/psfx/library/weapon-swooshes/lightning/v1/group01/meleeattack-swoosh-magicaleffect-group01-lightning-02.ogg",
+    "modules/psfx/library/weapon-swooshes/lightning/v1/group01/meleeattack-swoosh-magicaleffect-group01-lightning-03.ogg"
+  ],
+  distorsion: [
+    "modules/psfx/library/weapon-swooshes/psychic/v1/group01/meleeattack-swoosh-magicaleffect-group01-psychic-00.ogg",
+    "modules/psfx/library/weapon-swooshes/psychic/v1/group01/meleeattack-swoosh-magicaleffect-group01-psychic-01.ogg",
+    "modules/psfx/library/weapon-swooshes/psychic/v1/group01/meleeattack-swoosh-magicaleffect-group01-psychic-02.ogg",
+    "modules/psfx/library/weapon-swooshes/psychic/v1/group01/meleeattack-swoosh-magicaleffect-group01-psychic-03.ogg"
+  ],
+  destello: [
+    "modules/psfx/library/cantrips/sacred-flame/v1/sacred-flame-target-01.ogg"
+  ],
+  enredo: [
+    "modules/psfx/library/1st-level-spells/entangle/vines/v1/entangle-intro.ogg"
+  ],
+  viento: [
+    "modules/psfx/library/cantrips/gust/v1/gust-001.ogg"
+  ],
+  tierra: [
+    "modules/psfx/library/casting/earth/cast-earth-03.ogg"
+  ],
+  esporas: [
+    "modules/psfx/library/cantrips/poison-spray/v1/poison-spray-001.ogg"
+  ],
   // --- ARMAS ---
   espadaLigera: [
     "modules/psfx/library/weapon-swooshes/light/v1/group01/meleeattack-swoosh-light-group01-00.ogg",
@@ -123,6 +201,129 @@ const P = {
 
 /** Nombre del arma, hechizo o plegaria -> lista de sonidos posibles. */
 export const SOUND_ENTRIES = {
+  // Ataques de criatura (compendio de perfiles de ataque)
+  "garras": P.garras,
+  "garra afilada": P.garras,
+  "garra vorpal": P.garras,
+  "garra vampírica": P.garras,
+  "garras andrajosas": P.garras,
+  "garras demoníacas": P.garras,
+  "garras demoníacas menores": P.garras,
+  "garras demoníacas superiores": P.garras,
+  "garras despreciables": P.garras,
+  "garras repugnantes": P.garras,
+  "garras terribles": P.garras,
+  "garras vampíricas": P.garras,
+  "garras y dientes": P.garras,
+  "garras y pico": P.garras,
+  "garras y pico (volando)": P.garras,
+  "zarpas atrofiadas": P.garras,
+  "zarpas atronadoras": P.garras,
+  "zarpas del pantano": P.garras,
+  "zarpas destripadoras": P.garras,
+  "zarpas y dientes": P.garras,
+  "zarpas y dientes demoledores": P.garras,
+  "uñas y dientes": P.garras,
+  "pinza destripadora": P.garras,
+  "penetración extrema": P.garras,
+  "mordedura": P.mordiscos,
+  "mordisco cruel": P.mordiscos,
+  "mordisco desgarrador": P.mordiscos,
+  "mordisco desgarrador o terrible": P.mordiscos,
+  "mordisco fétido": P.mordiscos,
+  "mordisco infernal": P.mordiscos,
+  "mordisco o garras": P.mordiscos,
+  "mordisco o garras terribles": P.mordiscos,
+  "mordisco poderoso": P.mordiscos,
+  "mordisco terrible": P.mordiscos,
+  "mordisco terrible (frenesí)": P.mordiscos,
+  "animales grandes: mordisco o garras": P.mordiscos,
+  "animales pequeños: mordisco o garras": P.mordiscos,
+  "colmillos": P.mordiscos,
+  "colmillos gorro rojo": P.mordiscos,
+  "colmillos vampíricos": P.mordiscos,
+  "dientes afilados": P.mordiscos,
+  "dientes amarillentos": P.mordiscos,
+  "dientes o pinzas": P.mordiscos,
+  "dientes terribles": P.mordiscos,
+  "mandíbula": P.mordiscos,
+  "mandíbulas": P.mordiscos,
+  "fauces estomacales": P.mordiscos,
+  "pico afilado": P.mordiscos,
+  "pico demoníaco": P.mordiscos,
+  "cola": P.golpes,
+  "cola lacerante": P.golpes,
+  "cola vertebrada": P.golpes,
+  "cetro": P.golpes,
+  "báculo": P.golpes,
+  "cadenas oxidadas": P.golpes,
+  "tronco": P.golpes,
+  "rocas": P.golpes,
+  "lanzar roca": P.golpes,
+  "golpe de mandíbula": P.golpes,
+  "golpe euclídeo": P.golpes,
+  "cornamenta mutada": P.golpes,
+  "cuernos de toro": P.golpes,
+  "cuernos mutados": P.golpes,
+  "pezuñas": P.golpes,
+  "pezuñas mutadas": P.golpes,
+  "arma improvisada": P.golpes,
+  "puños": P.punos,
+  "puños duros como el hierro": P.punos,
+  "azote de rama": P.azotes,
+  "ramas como garras": P.azotes,
+  "latigazo": P.azotes,
+  "látigos carnosos": P.azotes,
+  "tentáculos": P.azotes,
+  "tentáculos o pinzas": P.azotes,
+  "tentáculos ondulantes": P.azotes,
+  "tentáculo punzante": P.azotes,
+  "golpe de tentáculos": P.azotes,
+  "pseudópodo tentacular": P.azotes,
+  "lengua penetrante": P.azotes,
+  "pincho tirano": P.azotes,
+  "cola afilada": P.azotes,
+  "espada serrada": P.espadaMedia,
+  "espada arlequín": P.espadaMedia,
+  "espada buscacorazones": P.espadaMedia,
+  "espada de vértebras": P.espadaMedia,
+  "espada del pozo": P.espadaMedia,
+  "hoja draugr": P.espadaMedia,
+  "hoja fétida": P.espadaMedia,
+  "hoja supurante": P.espadaMedia,
+  "ejecutora siabra": P.espadaMedia,
+  "cuchillo ceremonial": P.daga,
+  "cuchillo de sacrificios": P.daga,
+  "tenedor y cuchillo": P.daga,
+  "hacha demoníaca": P.hacha,
+  "shotel de bronce": P.hacha,
+  "arco de bronce": P.arco,
+  "arco de palofierro": P.arco,
+  "aliento de fuego": P.fuegoCriatura,
+  "escupir fuego": P.fuegoCriatura,
+  "garras inmoladoras": P.zarpasFuego,
+  "pezuñas ardientes": P.zarpasFuego,
+  "saliva ácida": P.acidoVeneno,
+  "bilis corrosiva": P.acidoVeneno,
+  "viscosidad": P.acidoVeneno,
+  "toque helado": P.frio,
+  "toque espectral": P.espectro,
+  "miembro espectral": P.espectro,
+  "abrazo vampírico": P.espectro,
+  "latigazo elemental": P.elemental,
+  "tajo elemental": P.elemental,
+  "fluctuación hiperbólica": P.distorsion,
+  "fluoróforo": P.destello,
+  "tela de araña": P.enredo,
+  "ataque apresador": P.enredo,
+  "ataque atrapador": P.enredo,
+  "golpe de aire": P.viento,
+  "golpe de tierra": P.tierra,
+  "estallido de piedra": P.tierra,
+  "enjambre": P.esporas,
+  "setas de gorro rojo": P.esporas,
+
+  // Armas, hechizos y plegarias
   // --- ARMAS ---
   "main gauche": P.espadaLigera,
   "espada ropera": P.espadaLigera,

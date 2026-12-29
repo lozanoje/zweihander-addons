@@ -158,7 +158,7 @@ La dificultad del diálogo se preselecciona (se suma a la de apuntar). A distanc
 
 ## Sonidos
 
-Si el módulo [PSFX](https://foundryvtt.com/packages/psfx) está instalado y activo, al aparecer en el chat un arma o un hechizo (ataque, lanzamiento, daño u objeto enviado desde la ficha) suena un efecto al azar de su categoría. Se reconoce por el **nombre del objeto en español** (la lista está en `scripts/sound-library.mjs`). Se puede desactivar en los ajustes. Si usabas la macro de sonidos, deja de ejecutarla para que no suenen dos veces.
+Si el módulo [PSFX](https://foundryvtt.com/packages/psfx) está instalado y activo, al aparecer en el chat un arma o un hechizo (ataque, lanzamiento, daño u objeto enviado desde la ficha) suena un efecto al azar de su categoría. También suenan los ataques de criatura del compendio de perfiles de ataque. Se reconoce por el **nombre del objeto en español** (la lista está en `scripts/sound-library.mjs`). Se puede desactivar en los ajustes. Si usabas la macro de sonidos, deja de ejecutarla para que no suenen dos veces.
 
 ## Movimiento sin PA
 
