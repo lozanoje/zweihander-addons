@@ -11,10 +11,6 @@
         "Name": "Canvas targets follow the selected token",
         "Hint": "When you select a token or when its turn starts, the targets shown on the canvas become the ones stored for that token (the same ones the Combat Tracker shows). Disabled: the canvas does not change when selecting or when the turn changes."
       },
-      "ItemSounds": {
-        "Name": "Weapon and spell sounds",
-        "Hint": "Plays a sound when a weapon or spell shows up in chat. Requires the PSFX module to be active. Item names are matched in Spanish."
-      },
       "ApWarning": {
         "Name": "Action points warning",
         "Hint": "Warn when more action points are used than are available"

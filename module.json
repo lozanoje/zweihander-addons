@@ -2,7 +2,7 @@
     "id": "zweihander-addons",
     "title": "Addons for Zweihander",
     "description": "Algunos añadidos para Zweihander.",
-    "version": "0.18.0",
+    "version": "0.19.0",
     "authors": [{
             "name": "Viriato139ac"
         }
@@ -31,10 +31,6 @@
             }
         ],
         "recommends": [{
-                "id": "psfx",
-                "type": "module",
-                "reason": "Sonidos de armas y hechizos"
-            }, {
                 "id": "zweihander-party-sidebar",
                 "type": "module",
                 "reason": "Muestra estadisticas de los actores en el grupo"

@@ -11,7 +11,6 @@ import { registerStressOnFumble } from "./stress.mjs";
 import { registerSpellDialog } from "./spell-roll.mjs";
 import { registerAutoStatus } from "./auto-status.mjs";
 import { registerReactionSkills } from "./reaction-skills.mjs";
-import { registerSounds } from "./sounds.mjs";
 
 Hooks.once("init", () => {
   // Habilidades con las que paran y esquivan los PNJ y las criaturas (ver reaction-skills.mjs). Como el ajuste
@@ -77,15 +76,6 @@ Hooks.once("init", () => {
     default: true
   });
 
-  game.settings.register(MODULE_ID, "itemSounds", {
-    name: "ZWH_ADDONS.Settings.ItemSounds.Name",
-    hint: "ZWH_ADDONS.Settings.ItemSounds.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true
-  });
-
   game.settings.register(MODULE_ID, "apWarning", {
     name: "ZWH_ADDONS.Settings.ApWarning.Name",
     hint: "ZWH_ADDONS.Settings.ApWarning.Hint",
@@ -108,7 +98,6 @@ Hooks.once("ready", () => {
   registerStressOnFumble();
   registerSpellDialog();
   registerAutoStatus();
-  registerSounds();
 });
 
 Hooks.on("renderCombatTracker", onRenderCombatTracker);
